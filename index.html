@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>免稅不是免費</title>
+<meta name="claude:search" content="手機版的日本旅遊購物工具，分成三個分頁：比較商品在台灣與日本官網的價格、管理購物清單、以及結帳時搜尋通路、選付款方式（實體卡、Apple Pay、台新Pay+、LINE Pay 等）與金額，從自己勾選的卡片中找出回饋最高的台灣信用卡。每筆價格與信用卡回饋都附上可點擊的官方或整理來源連結。米白底配咖啡與軍綠的大地色調，底部有分頁列，類似比價 App 加上刷卡回饋計算機。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+#addbox>summary{display:none}#addbox{border:0!important;padding:0!important;margin:0!important;background:none!important}#addbox[open]{margin:10px 0!important}.lhead{display:flex;align-items:center;justify-content:space-between;gap:8px}.lhead{margin-bottom:1.1em}.lhead h2{margin:0}#cattabs{padding-top:0}.addpill{flex:none;min-height:44px;border:1.5px solid var(--red);background:var(--red);color:#fff;border-radius:99px;padding:0 20px;font-size:1rem;font-weight:700;cursor:pointer}.addpill[aria-expanded="true"]{background:var(--bg);color:var(--red)}
+select#pay,input#amt,input.mi,select.mi{font-size:13.5px!important}
+.calc input,.calc select{box-sizing:border-box!important;height:46px!important;min-height:46px;line-height:1.2;padding:0 12px!important;margin:0;-webkit-appearance:none;appearance:none}
+.calc select{padding-right:32px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238b6a4f' stroke-width='2'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important}
+#cards .calc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+header[hidden]+main,header[hidden]~main{padding-top:calc(8px + env(safe-area-inset-top,0px))}
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f3ee,#1b1916);--ink:light-dark(#2e2a25,#ece7df);--mute:light-dark(#6f675d,#b2aa9e);
+--red:light-dark(#8b6a4f,#c4a487);--btn:light-dark(#8b6a4f,#6e5440);--red2:light-dark(#ebe3d8,#3a3026);--ind:light-dark(#4d5640,#2c3226);--line:light-dark(#ddd5c9,#3a352e);
+--card:light-dark(#fbf9f5,#24211d);--ok:light-dark(#5c6b47,#aab88f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{font-size:13.5px}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",system-ui,sans-serif;font-size:1rem;line-height:1.45;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+a{color:var(--red)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{background:var(--ind);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right)) 18px max(16px,env(safe-area-inset-left));position:relative;overflow:hidden}
+header svg.sun{position:absolute;right:-30px;top:-30px;width:170px;height:170px}
+header h1{font-size:1.7rem;line-height:1.05;margin:4px 0 6px;font-weight:900;position:relative}
+header p{margin:0;color:#e4e2d6;font-size:.882rem;position:relative;max-width:30em}
+.fx{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:12px;font-size:.882rem;position:relative;color:#e4e2d6}
+.fx input{width:6.5em;background:#fff;color:#2e2a25;border:0;border-radius:8px;padding:6px 8px;font-size:1rem}
+.fx a{color:#e8d6c2}
+main{max-width:760px;margin:0 auto;padding:0 16px}
+section{display:none;padding-top:18px}
+section.on{display:block}
+h2{font-size:1.294rem;line-height:1.15;margin:4px 0 10px}
+h3{font-size:1rem;margin:0}
+.search{display:flex;gap:8px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+.search input,.f input,.f select,.calc input,.calc select{flex:1;width:100%;font-size:1rem;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;min-height:46px}
+.search input:focus,.f input:focus,.calc input:focus,.calc select:focus{border-color:var(--red);outline:0}
+.btn{min-height:44px;border:0;border-radius:12px;padding:0 16px;background:var(--btn);color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:var(--red2);color:var(--red)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:.882rem}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.chips button{flex:none;min-height:38px;border:1.5px solid var(--line);background:var(--bg);border-radius:99px;padding:0 14px;cursor:pointer;font-size:.882rem}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.p{border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;background:var(--card)}
+.p .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.tag{display:inline-block;font-size:.765rem;border-radius:6px;padding:1px 7px;background:var(--red2);color:var(--red);font-weight:700}
+.tag.g{background:light-dark(#e4e8da,#2d3324);color:var(--ok)}
+.bars{margin:12px 0 6px;display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:.882rem}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--line)}
+.bar i b{display:block;height:100%;border-radius:6px;background:var(--mute)}
+.bar.jp i b{background:var(--red)}
+.big{font-size:1.294rem;font-weight:900;line-height:1.1}
+.small{font-size:.765rem;color:var(--mute)}
+.src{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.765rem;margin-top:6px}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.links a{display:flex;flex-direction:column;justify-content:center;min-height:52px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;text-decoration:none;color:var(--ink);background:var(--card);font-weight:700;font-size:.882rem}
+.links a span{font-weight:400;font-size:.765rem;color:var(--mute)}
+.note{background:var(--red2);border-radius:14px;padding:12px 14px;margin:14px 0;font-size:.882rem}
+.note b{color:var(--red)}
+.tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+.tot div{background:var(--ind);color:#fff;border-radius:14px;padding:10px 12px}
+.tot small{display:block;font-size:.765rem;color:#d5d3c4}
+.tot b{font-size:1.176rem;font-weight:900}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.sugg:empty{display:none}.sugg button{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;text-align:left;font-size:.85rem;color:var(--ink);cursor:pointer}.sugg button small{display:block;color:var(--mute);font-size:.75rem}.linked{margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);font-size:.82rem}.linked a{color:var(--red);margin-right:10px}.chips button.ctab:not(.on){border-color:var(--cc);color:var(--cc);font-weight:700}.chips button.ctab.on{background:var(--cc);border-color:var(--cc);color:#fff}.it{grid-template-columns:auto minmax(0,1fr)!important}.upd{font-size:.72rem;color:var(--mute)}.pbox .jp,.golink.jp,.mi.jp{background:light-dark(#f3e8de,#3a2e25)!important;border-color:light-dark(#d9bfa8,#6b5241)!important}.pbox .tw,.golink.tw,.mi.tw{background:light-dark(#e8eadf,#2d3127)!important;border-color:light-dark(#b9c0a3,#566048)!important}.golink{border:1px solid}.golink.jp{color:light-dark(#7a5638,#e2c3a6)!important}.golink.tw{color:light-dark(#4d5640,#c5cfae)!important}label.mrow{cursor:text}.mi{width:58%;max-width:16em;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);text-align:right}.golinks{display:flex;gap:8px;margin:8px 0 2px;align-items:flex-start}.tips{flex:1;margin:0;padding:0 0 0 14px;font-size:.72rem;color:var(--mute);line-height:1.45}.tips a{color:var(--red)}.gobtns{display:flex;flex-direction:column;gap:5px;flex:none;width:6.6em}.gobtns .golink{min-height:30px;padding:2px 6px;font-size:.72rem}.golink{text-align:center;text-decoration:none;justify-content:center;display:flex;align-items:center}.golink.off{opacity:.45}details.more>summary{cursor:pointer;color:var(--red);font-size:.8rem;font-weight:700;padding:6px 0;list-style:none}details.more>summary::before{content:'▸ '}details.more[open]>summary::before{content:'▾ '}.morebox{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card)}.mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:.82rem}.mrow:last-child{border:0}.mrow>span:first-child{color:var(--mute)}.mp{display:flex;gap:6px}.mp input{width:6.5em;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--bg)}.ic{border:1.5px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;background:var(--bg)}.ic.editing{border-color:var(--red)}.ic.done{opacity:.6}.ic.done .nm{text-decoration:line-through}
+.ich{display:flex;align-items:flex-start;gap:10px}.ich input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin-top:2px;flex:none}.icn{flex:1;min-width:0}.icn .nm{font-size:1.05rem;margin-top:3px}
+.iconbtn{flex:none;width:34px;height:34px;border:0;background:none;color:var(--mute);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer}.iconbtn.on{background:var(--red);color:#fff}
+.pbox2{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;margin:10px 0 8px;overflow:hidden}.pbox2>div{padding:8px 12px;display:flex;flex-direction:column;line-height:1.3}.pbox2>div+div{border-left:1px solid var(--line)}.pbox2 .jp{background:light-dark(#f6ede5,#33291f)}.pbox2 .tw{background:light-dark(#eef0e6,#2a2e24)}.pbox2 small{font-size:.72rem;color:var(--mute)}.pbox2 small i{font-style:normal;font-weight:800;font-size:.62rem;margin-right:2px}.pbox2 .jp small:first-child{color:light-dark(#7a5638,#e2c3a6);font-weight:700}.pbox2 .tw small:first-child{color:light-dark(#4d5640,#c5cfae);font-weight:700}.pbox2 b{font-size:1.25rem;font-weight:800;margin:2px 0}
+.notebar{display:flex;gap:8px;align-items:flex-start;background:var(--card);border-radius:10px;padding:7px 10px;font-size:.78rem;color:var(--ink)}.notebar svg{flex:none;margin-top:2px;color:var(--mute)}.notebar ul{margin:0;padding:0;list-style:none}.notebar a{color:var(--red)}
+.codelinks{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.codelinks:empty{display:none}.codelinks .golink{display:inline-block}.thumb{width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--line);flex:none;background:#fff}.imgrow{display:flex;align-items:center;gap:8px;margin-top:4px}.icf{display:flex;align-items:center;gap:6px;margin-top:8px}.boughtbtn{border:1.5px solid var(--line);background:var(--bg);color:var(--mute);border-radius:99px;padding:4px 12px;font-size:.75rem;font-weight:700;cursor:pointer}.boughtbtn.on{background:#6f6a62;border-color:#6f6a62;color:#fff}.tot small+small,.tot b+small{display:block;opacity:.8;font-size:.72rem}.golink{border:1px solid;border-radius:8px;padding:4px 10px;font-size:.75rem;font-weight:700;text-decoration:none}.golink.off{opacity:.45}.ic .morebox{margin-top:10px}
+.tags{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.tag{background:var(--cc);color:#fff;border-radius:99px;padding:1px 8px;font-size:.72rem;font-weight:700}.tagbtn{border:1px dashed var(--line);background:none;border-radius:99px;padding:1px 8px;font-size:.72rem;color:var(--red);cursor:pointer}.tagedit{flex-wrap:wrap;padding:6px 0 0}.tagedit button{min-height:32px;font-size:.8rem}.cath{margin:16px 0 0;font-size:.8rem;color:var(--mute);font-weight:700;display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--cc);padding-bottom:5px}.cath span{background:var(--cc);color:#fff;border-radius:99px;padding:2px 10px;font-size:.85rem}.pbox{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.pbox>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 9px;display:flex;flex-direction:column;line-height:1.25}.pbox small{font-size:.72rem;color:var(--mute)}.pbox b{font-size:1.2rem;font-weight:800;color:var(--ink)}.pbox .cheap{color:var(--ok);font-weight:700}.pbox .dear{color:var(--red);font-weight:700}.it.done .pbox{opacity:.55}.catsel{font-size:.78rem!important;color:#fff!important;background:var(--cc)!important;font-weight:700;border:0;border-radius:8px;background:var(--bg);padding:1px 4px;height:auto;max-width:9em}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;border-bottom:1px solid var(--line);padding:12px 0}
+.it input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin-top:2px}
+.it.done .nm{text-decoration:line-through;color:var(--mute)}
+.it .act{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.f .w{grid-column:1/-1}
+.f label,.calc label{font-size:.765rem;color:var(--mute);display:block;margin-bottom:2px}
+details.add{border:1px dashed var(--line);border-radius:14px;padding:4px 14px;margin:12px 0}
+details.add summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:var(--red)}
+.chips.edit{flex-wrap:wrap}.chips button.more{border-style:dashed;color:var(--red);font-weight:700}.chips .chip,.chips .mchip{display:inline-flex;align-items:center;gap:6px}.chips .mchip{flex:none;min-height:38px;border:1.5px solid var(--line);background:var(--bg);border-radius:99px;padding:0 12px 0 6px;font-size:.882rem;font-weight:700}.chips.edit .chip.mchip{touch-action:none;cursor:grab;border-style:dashed;padding-right:6px;user-select:none;-webkit-user-select:none}.chips.edit .chip.drag{opacity:.45}.chips .face{width:36px;height:23px;margin:0;border-radius:4px;box-shadow:none}.chips .face.tall{width:18px;height:28px;margin:0 9px}.chips .fk *{display:none}.chips img{-webkit-user-drag:none;pointer-events:none}.chips .cam{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--line);cursor:pointer;font-size:.8rem}.chips.edit button.chip{touch-action:none;cursor:grab;border-style:dashed;padding-right:6px;user-select:none;-webkit-user-select:none}.chips.edit button.chip.drag{opacity:.45}.chips .x{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:6px;border-radius:50%;background:var(--line);color:var(--ink);font-size:.8rem;line-height:1}.chips button.ico{flex:none;width:38px;height:38px;min-height:38px;padding:0;border-radius:50%}.ico{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--card);border-radius:50%;color:var(--red);padding:0}.ico[aria-expanded="true"]{background:var(--red);color:#fff;border-color:var(--red)}.chl{list-style:none;padding:0;margin:6px 0}.chl li{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}.chl li span{flex:1;font-size:.93rem}.chl button{min-width:40px;min-height:36px;border:1px solid var(--line);background:var(--card);border-radius:10px;color:var(--ink)}.chl button:disabled{opacity:.3}.lnk{border:0;background:none;color:var(--red);text-decoration:underline;padding:0 4px;font:inherit}
+.lb{font-size:.765rem;color:var(--mute);display:block;margin:4px 0 2px}.inp{width:100%;font-size:1rem;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;min-height:46px}.inp:focus{border-color:var(--red);outline:0}.cks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px}.ck{display:flex;align-items:center;gap:8px;min-height:44px;font-size:.882rem}.ck input{width:22px;height:22px;accent-color:var(--red)}#chs{flex-wrap:wrap;overflow:visible;max-height:none}
+.calc{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;margin:6px 0 4px}
+.best{background:var(--btn);color:#fff;border-radius:14px;padding:10px 14px;margin:10px 0}
+.best .big{font-size:1.3rem}
+.best small{color:#efe4d7;font-size:.8rem}
+.cd{border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;background:var(--card)}
+.cd .rate{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin:8px 0}
+.cd .rate i{display:block;height:14px;background:var(--line);border-radius:7px}
+.cd .rate i b{display:block;height:100%;background:var(--red);border-radius:7px}
+.cd ul{margin:6px 0;padding-left:1.2em;font-size:.882rem}
+.cd.na{opacity:.6}
+.rank{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:900;font-size:.882rem;margin-right:8px;flex:none}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;text-decoration:none;color:var(--mute);font-size:.765rem;font-weight:700}
+nav a svg{width:24px;height:24px}
+nav a.on{color:var(--red)}
+.empty{text-align:center;padding:26px 10px;color:var(--mute)}
+footer{max-width:760px;margin:24px auto 0;padding:16px;font-size:.765rem;color:var(--mute);border-top:1px solid var(--line)}
+details.sec{margin:6px 0;border-top:1px solid var(--line);padding-top:6px}details.sec>summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weight:700;font-size:.882rem}
+.pls{list-style:none;padding:0!important;margin:4px 0}.pl{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:start;padding:5px 0;font-size:12.6px}.pl input{width:20px;height:20px;accent-color:var(--red);margin:0}.pl .small{display:block;font-size:10.8px}.pl .reg{display:block;font-size:10.8px;margin-top:3px;padding:4px 8px;border-radius:8px;background:var(--red2);color:var(--ink)}.pl .reg a{font-weight:700}.pn{font-weight:900;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--red);font-size:13.5px}.pl.off>span>span:first-child,.pl.off b{color:var(--mute)}.pl b.neg{color:var(--mute)}.pl .dot.fd{background:var(--mute)}.pl .dot{width:10px;height:10px;border-radius:50%;background:var(--red);margin:5px 6px}
+.mine{display:grid;gap:6px;margin:4px 0 10px}.mc{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px;background:var(--bg);font-weight:700}.addrow{margin:6px 0}details.sub{margin:10px 0 4px}details.sub>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--red)}
+.face{flex:none;border:1px solid var(--line);background:#fff;width:52px;height:33px;border-radius:5px;object-fit:cover;box-shadow:0 1px 3px rgba(0,0,0,.25)}.face.big{width:72px;height:45px;border-radius:6px}.face.tall{width:33px;height:52px;margin:0 9px;border-radius:4px}.face.big.tall{width:45px;height:72px;margin:0 13px;border-radius:5px}
+.fk{display:grid;grid-template-rows:auto 1fr auto;padding:3px 5px;background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;overflow:hidden;line-height:1.1}.fk i{font-style:normal;font-size:6.3px;opacity:.85}.fk b{font-size:9px;align-self:center}.fk em{font-style:normal;font-size:6.3px;justify-self:end;font-weight:700}
+.big.fk i,.big.fk em{font-size:8.1px}.big.fk b{font-size:11.7px}.mcn{display:flex;align-items:center;gap:10px}.upl{display:inline-flex;align-items:center;cursor:pointer}
+input,select{font-size:16px!important}
+@media(prefers-reduced-motion:no-preference){.p,.cd{transition:transform .15s}}
+</style>
+</head>
+<body>
+<header hidden>
+<svg class="sun" viewBox="0 0 170 170" aria-hidden="true"><circle cx="85" cy="85" r="62" fill="#8b6a4f"/><circle cx="85" cy="85" r="78" fill="none" stroke="#8b6a4f" stroke-opacity=".35" stroke-width="3"/></svg>
+<h1>日本購物小幫手</h1>
+<div class="fx" hidden><label for="fx">日圓匯率 1 ¥ =</label><input id="fx" type="number" step="0.0001" inputmode="decimal"><span>NT$</span>
+<a href="https://rate.bot.com.tw/xrt?Lang=zh-TW" target="_blank" rel="noopener">臺灣銀行即期賣出 0.2077（2026/12/12 09:25）</a></div>
+</header>
+
+<main>
+<section id="shop">
+<div id="compare" hidden>
+<h2>台日官網價格比一比</h2>
+
+<div class="chips" id="qc" hidden></div>
+<div id="plist" hidden></div>
+
+
+</div>
+
+<div id="list" style="scroll-margin-top:12px">
+<div class="lhead"><h2>我的購物清單</h2><button type="button" id="addtoggle" class="addpill" aria-expanded="false">＋ 新增商品</button></div>
+<details class="add" id="addbox"><summary>＋ 自己新增商品</summary>
+<form class="f" id="af">
+<div class="w"><label for="an">商品名稱（輸入後可選已查證的官網商品，自動帶入價格）</label><input id="an" required placeholder="例如：iPhone 17、Switch 2、HEATTECH" autocomplete="off">
+<div class="sugg" id="sugg"></div>
+<div class="linked" id="linked" hidden></div></div>
+<div class="w"><span class="lb" style="margin:0">商品圖片（可拍照或從相簿選，可留空）</span><div class="imgrow"><img id="aimgpv" class="thumb" alt="" hidden><label class="btn sm ghost upl">📷 選擇圖片<input type="file" accept="image/*" id="aimg" hidden></label><button type="button" class="lnk" id="aimgdel" hidden>移除</button></div></div>
+<div class="w"><span class="lb" style="margin:0">種類（可複選）</span><div class="chips" id="catchips"></div></div>
+<div><label for="aj">日本價格（¥，含稅）</label><input id="aj" type="number" inputmode="numeric" min="0" placeholder="例如 1990"></div>
+<div><label for="at">台灣參考價（NT$）</label><input id="at" type="number" inputmode="numeric" min="0" placeholder="可留空"></div>
+<div><label for="ac">預計購買通路</label><select id="ac"></select></div>
+<div class="w"><label for="acode">品牌與商品編號（吊牌或鞋盒上的貨號，可留空）</label><div style="display:flex;gap:8px"><select id="abrand" class="inp" style="flex:0 0 42%"></select><input id="acode" class="inp" maxlength="20" placeholder="例如 465185、DV1234-001" autocomplete="off" style="flex:1"></div><input id="abother" class="inp" maxlength="30" placeholder="其他品牌名稱" style="margin-top:6px" hidden><div class="codelinks" id="codelinks"></div></div>
+<div><label for="aq">數量</label><input id="aq" type="number" min="1" value="1" inputmode="numeric"></div>
+<div class="w"><label for="au">價格來源連結（https://，可留空）</label><input id="au" type="url" placeholder="https://"></div>
+<div class="w"><button class="btn" type="submit" style="width:100%">加入清單</button></div>
+</form></details>
+<div class="chips" id="cattabs"></div>
+<div id="catadder" hidden><div style="display:flex;gap:8px"><input id="catn" class="inp" maxlength="12" placeholder="新種類名稱，例如 文具" style="flex:1"><button class="btn" type="button" id="catadd">加入</button></div><p class="small" style="margin:4px 0 0">按住拖曳排序、按 × 刪除，完成後按 ✓。刪除種類後，只屬於那個種類的商品會移到「其他」。</p></div>
+<div class="tot" id="tot" hidden></div>
+<div id="items"></div>
+
+<p class="small" id="sync">清單儲存中…</p>
+</div>
+<div style="margin-top:18px"><div class="note"><b>日本退稅新制：</b>2026/11/1 起改為先付含稅價、出境時海關確認後再退稅；同店同日未稅滿 ¥5,000 才可申請，退款方式與手續費依店家而定。本頁日本價格皆為含 10% 消費稅的官網價。
+<div class="src"><a href="https://www.fun-japan.jp/tw/articles/14790" target="_blank" rel="noopener">FUN! JAPAN 新制整理</a><a href="https://udn.com/news/story/7266/9038365/" target="_blank" rel="noopener">聯合新聞網整理包</a></div></div></div>
+</section>
+
+<section id="links">
+<h2>官網搜尋</h2>
+<form class="search" id="sf"><input id="q" type="search" placeholder="搜尋商品，例如 iPhone、Switch、耳機" autocomplete="off"><button class="btn" type="submit">搜尋</button></form>
+<h3 style="margin-top:14px" id="offt">到官網搜尋</h3>
+<p class="small">輸入商品名稱，直接開台灣與日本官網的搜尋結果查看即時價格。</p>
+<div class="links" id="olinks"></div>
+</section>
+
+<section id="cards">
+<h2>結帳刷哪張最划算</h2>
+
+<label for="chq" class="lb">在哪裡結帳（可搜尋）</label>
+<input id="chq" class="inp" type="search" placeholder="輸入店名，例如 唐吉、松本清、大創、壽司郎" autocomplete="off">
+<div class="chips" id="chs"></div>
+<p class="small" id="chsel" style="margin:0 0 4px"></p>
+<div id="chadder" hidden>
+<div class="calc"><div><label for="chadd">加入內建通路</label><select id="chadd"></select></div><div style="align-self:end"><button type="button" class="btn" id="chaddb" style="width:100%">加入</button></div></div>
+<form id="chform" class="calc" style="margin-top:6px"><div><label for="chn">自訂通路名稱</label><input id="chn" maxlength="30" required placeholder="例如 Bic Camera 新宿店"></div>
+<div><label for="chp">類型</label><select id="chp"><option value="1">實體店</option><option value="0">網購</option></select></div>
+<div style="grid-column:1/-1"><button class="btn" type="submit" style="width:100%">加入自訂通路</button></div></form>
+<p class="small">按住通路拖曳可以排序，按 × 刪除。自訂通路依「實體店／網購」的一般回饋計算。設定記在這台裝置。<button type="button" class="lnk" id="chreset">恢復預設</button></p>
+</div>
+<div class="calc">
+<div><label for="pay">付款方式</label><select id="pay"></select></div>
+<div><label for="amt">金額（¥）</label><input id="amt" type="number" inputmode="numeric" min="0" value="20000"></div>
+</div>
+<p class="small" id="amtnt"></p>
+<div id="best"></div>
+<label class="lb" style="margin-top:12px">我的卡片（只比較這幾張）</label>
+<div class="chips" id="mylist"></div>
+<div id="myadder" hidden><div class="addrow"><label for="addsel" class="lb">新增已查證的卡片</label><div style="display:flex;gap:8px"><select id="addsel" class="inp"></select><button type="button" class="btn" id="addbtn">新增</button></div></div>
+<details class="sub"><summary>＋ 自訂其他信用卡</summary>
+<form class="f" id="cf">
+<div class="w"><label for="cn">卡片名稱</label><input id="cn" required maxlength="30" placeholder="例如：○○銀行 旅遊卡"></div>
+<div><label for="cp">日本實體店回饋 %</label><input id="cp" type="number" step="0.1" min="0" max="30" inputmode="decimal" required placeholder="例如 3"></div>
+<div><label for="co">日本網購回饋 %</label><input id="co" type="number" step="0.1" min="0" max="30" inputmode="decimal" placeholder="可留空＝同實體"></div>
+<div><label for="cb">加碼 %（可留空）</label><input id="cb" type="number" step="0.1" min="0" max="30" inputmode="decimal"></div>
+<div><label for="cc">加碼上限 NT$（可留空）</label><input id="cc" type="number" min="0" inputmode="numeric"></div>
+<div><label for="cfee">海外手續費 %</label><input id="cfee" type="number" step="0.1" min="0" max="5" inputmode="decimal" value="1.5"></div>
+<div class="w"><label for="cd">加碼條件（例如需登錄）</label><input id="cd" maxlength="60" placeholder="可留空"></div>
+<div class="w"><label for="cu">回饋規則來源連結（https://）</label><input id="cu" type="url" required placeholder="銀行官網活動頁"></div>
+<div class="w"><button class="btn" type="submit" style="width:100%">加入我的卡片</button></div>
+</form></details>
+<p class="small">Richart、CUBE、吉鶴為官方卡面，其他卡是示意圖；編輯時按卡片上的 📷 可以換成你自己的照片（只存在這台裝置）。只比較上面列出的卡；按住卡片拖曳可以排序，按 × 刪除。設定記在這台裝置。自訂卡片的數字由你填寫，請附上銀行來源。</p></div>
+
+<div id="clist"></div>
+<div class="note"><b>怎麼算的：</b>淨回饋＝基本回饋＋你勾選的加碼（超過上限只算到上限）－海外交易手續費，排名依淨回饋。沒登錄、額度已用完或不符合條件的加碼，在卡片的「回饋方案」取消勾選即可，設定會記住。信用卡在日本刷卡一般要付約 1.5% 海外交易手續費；台新Pay+、玉山Wallet 等掃 PayPay 免手續費，但台新Pay+ 用現金賣出匯率扣款。LINE Pay 已退出日本，台灣 LINE Pay 在日本無法付款；台新Pay+、玉山Wallet、街口、全支付等可掃 PayPay。回饋規則常變動，結帳前請點來源確認。
+<div class="src"><a href="https://www.bnext.com.tw/article/83908/japan-taiwan-paypay-integration-2025" target="_blank" rel="noopener">數位時代：台灣電支掃 PayPay</a><a href="https://www.cashfeel.com.tw/article/%E6%97%A5%E6%9C%AC-%E4%BF%A1%E7%94%A8%E5%8D%A1-%E6%8E%A8%E8%96%A6" target="_blank" rel="noopener">CashFeel 2026 Q4 日本卡整理（11/2 更新）</a><a href="https://nicklee.tw/3119/credit-card-japan/" target="_blank" rel="noopener">小氣少年 2026 下半年整理（12/2 更新）</a></div></div>
+</section>
+</main>
+
+<footer>名額狀態為查證當天官網公布的規則；銀行沒有公開即時剩餘名額，額滿與否請以登錄頁顯示為準。資料查證日期 <b id="dd">2026/12/12</b>（每週自動重新查證）。活動過期的方案會自動停止排名。價格取自各品牌台灣與日本官網，信用卡回饋取自銀行官網與上列整理文章；實際價格、匯率與回饋以官網及帳單為準。</footer>
+
+<nav>
+<a href="#shop" data-t="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg><span>購物清單<span id="nb" hidden></span></span></a>
+<a href="#links" data-t="links"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>官網搜尋</a>
+<a href="#cards" data-t="cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/></svg>刷卡回饋</a>
+</nav>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const yen=n=>'¥'+Math.round(n).toLocaleString('ja-JP');
+const nt=n=>'NT$'+Math.round(n).toLocaleString('zh-TW');
+const DEF_FX=0.2077;
+let fx=DEF_FX;
+
+/* ---------- 商品資料（2026/12/12 查證） ---------- */
+const AJ='https://www.apple.com/jp/shop/',AT='https://www.apple.com/tw/shop/';
+const P=[
+{id:'ip17-256',n:'iPhone 17 256GB',b:'Apple',k:'iphone 手機 蘋果 apple 17',jp:159800,tw:32900,ju:AJ+'buy-iphone/iphone-17',tu:AT+'buy-iphone/iphone-17'},
+{id:'ip17-512',n:'iPhone 17 512GB',b:'Apple',k:'iphone 手機 蘋果 apple 17',jp:194800,tw:39900,ju:AJ+'buy-iphone/iphone-17',tu:AT+'buy-iphone/iphone-17'},
+{id:'ip18p',n:'iPhone 18 Pro 256GB',b:'Apple',k:'iphone 手機 蘋果 apple pro 18',jp:219800,tw:44900,ju:AJ+'buy-iphone/iphone-17-pro',tu:AT+'buy-iphone/iphone-17-pro',note:'兩地官網皆標示「起價」，即 256GB 入門容量價格。'},
+{id:'ipad-128',n:'iPad（A16）Wi‑Fi 128GB',b:'Apple',k:'ipad 平板 蘋果 apple',jp:74800,tw:14900,ju:AJ+'buy-ipad/ipad',tu:AT+'buy-ipad/ipad'},
+{id:'ipad-256',n:'iPad（A16）Wi‑Fi 256GB',b:'Apple',k:'ipad 平板 蘋果 apple',jp:91800,tw:18400,ju:AJ+'buy-ipad/ipad',tu:AT+'buy-ipad/ipad'},
+{id:'app3',n:'AirPods Pro 3',b:'Apple',k:'airpods 耳機 蘋果 apple 藍牙',jp:42800,tw:7490,ju:AJ+'buy-airpods/airpods-pro-3',tu:AT+'buy-airpods/airpods-pro-3'},
+{id:'ns2',n:'Nintendo Switch 2（日本語・國內專用版）',b:'任天堂',k:'switch 任天堂 nintendo 遊戲機 ns2 主機',jp:59980,tw:15880,ju:'https://www.nintendo.co.jp/corporate/release/2026/260508.html',tu:'https://www.techbang.com/posts/130644-nintendo-switch-2-taiwan-price-increase',jl:'任天堂日本 2026/5/8 公告（5/25 起）',tl:'T客邦報導台灣任天堂 9/1 新價',tu2:'https://www.nintendo.tw/support/releasenotes/2026-06-29',tl2:'台灣任天堂公告',note:'日本這台是日文、日本帳號限定版本，台灣玩家要注意；日本「多言語對應版」任天堂公告表示不調價。'},
+{id:'xm6',n:'Sony WH-1000XM6 降噪耳機',b:'Sony',k:'sony 耳機 降噪 索尼 headphone',jp:59400,tw:13900,ju:'https://www.sony.jp/headphone/products/WH-1000XM6/',tu:'https://store.sony.com.tw/product/show/WH-1000XM6',jl:'Sony Store 日本',tl:'Sony 台灣官方購物網站',note:'台灣為建議售價；查證當天台灣官網部分顏色特價 NT$12,400。'}
+];
+const QUICK=['iPhone','iPad','AirPods','Switch','耳機','HEATTECH','藥妝'];
+
+/* ---------- 通路 ---------- */
+const CH=[
+['general','一般日本實體店','實體 商店 其他 store',1],['donki','唐吉訶德','驚安殿堂 ドン・キホーテ donki 唐吉',1],['bic','Bic Camera','bic 必酷 ビックカメラ 電器',1],['yodo','Yodobashi 友都八喜','yodobashi ヨドバシ 電器',1],
+['matsu','松本清','マツキヨ matsumoto kiyoshi 藥妝',1],['daikoku','大國藥妝','daikoku ダイコク 藥妝',1],['drug','其他藥妝店','藥妝 sugi cocokara tsuruha 札幌',1],
+['uniqlo','UNIQLO','優衣庫 ユニクロ 衣服',1],['gu','GU','gu ジーユー 衣服',1],['muji','無印良品','muji 無印',1],
+['konbini','便利商店（7-11／全家／LAWSON）','711 小七 セブン 全家 ファミマ familymart 羅森 lawson ローソン 超商',1],['aeon','AEON 永旺','イオン 永旺 超市 購物中心',1],
+['dept','三越／高島屋 百貨','三越 高島屋 百貨 mitsukoshi takashimaya',1],['airport','機場免稅店','免稅 duty free 機場 成田 關西 新千歲 福岡',1],
+['park','東京迪士尼／USJ','迪士尼 disney usj 環球影城 樂園',1],['pokemon','寶可夢中心／Sanrio','寶可夢 pokemon 神奇寶貝 sanrio 三麗鷗 凱蒂貓',1],
+['daiso','大創／3COINS','daiso 大創 ダイソー 3coins 百元',1],['loft','LOFT／東急Hands','loft hands 文具 雜貨',1],['edion','EDION 愛電王','edion エディオン 愛電王 電器',1],['food','餐廳（壽司郎、一蘭等）','餐廳 吃飯 壽司郎 一蘭 拉麵 燒肉 sushiro',1],
+['suica','Suica／PASMO／ICOCA 儲值','suica pasmo icoca 交通卡 西瓜卡 儲值',0],['online','日本網購（Amazon／樂天）','amazon 樂天 rakuten 網購 mercari',0]
+].map(([id,n,k,ph])=>({id,n,k,ph}));
+let curCh=CH[0];
+const CH_DEF=['general','donki','bic','yodo','matsu','daikoku','uniqlo','konbini','food','suica','online'];
+let chCustom=(LS.get('jp.chcustom',[])||[]).filter(c=>c&&typeof c.id==='string'&&/^u_/.test(c.id)).map(c=>({id:c.id,n:String(c.n||'').slice(0,30),ph:!!c.ph,k:'',cu:1}));
+let chEdit=false,chMore=false;
+let chOrder=(LS.get('jp.chorder',null)||CH_DEF).filter(id=>typeof id==='string');
+const chAll=()=>CH.concat(chCustom);
+const chGet=id=>chAll().find(c=>c.id===id);
+function chFix(){chOrder=chOrder.filter((id,i)=>chGet(id)&&chOrder.indexOf(id)===i)}
+function chSave(){chFix();LS.set('jp.chorder',chOrder);LS.set('jp.chcustom',chCustom.map(({id,n,ph})=>({id,n,ph})))}
+const chPick=c=>c.cu?{id:'custom',n:c.n,ph:c.ph,uid:c.id}:c;
+const chName=id=>(CH.find(c=>c.id===id)||{}).n||'';
+const PHYS=CH.filter(c=>c.ph).map(c=>c.id);
+const PAYS=[['card','實體信用卡'],['mpay','Apple Pay／Google Pay'],['tpay','台新Pay+（掃 PayPay）'],['linepay','LINE Pay'],['ewallet','其他電支（街口、全支付、玉山Wallet）']];
+const payName=p=>(PAYS.find(x=>x[0]===p)||[,''])[1];
+
+/* ---------- 信用卡（2026/12/12 查證，適用 12 月消費） ---------- */
+/* 規則：base 取第一個符合通路的；bon 加碼 r%，cap 上限 NT$，min 單筆門檻 NT$；off 日圓滿額回饋；na 不適用原因 */
+const nl={t:'小氣少年整理',u:'https://nicklee.tw/3119/credit-card-japan/'},cf={t:'CashFeel 整理',u:'https://www.cashfeel.com.tw/article/%E6%97%A5%E6%9C%AC-%E4%BF%A1%E7%94%A8%E5%8D%A1-%E6%8E%A8%E8%96%A6'};
+const NOLP={na:'LINE Pay 已退出日本，台灣的 LINE Pay 不能在日本店家付款，也不在可掃 PayPay 的台灣電支名單內。',src:[{t:'數位時代：LINE Pay 退出日本',u:'https://www.bnext.com.tw/article/79434/japan-linepay-endofservese'},{t:'數位時代：可在日本掃 PayPay 的台灣電支',u:'https://www.bnext.com.tw/article/83908/japan-taiwan-paypay-integration-2025'}]};
+const NOTP={na:'台新Pay+ 只能綁台新的卡。',src:[{t:'數位時代：台灣電支掃 PayPay 整理',u:'https://www.bnext.com.tw/article/83908/japan-taiwan-paypay-integration-2025'}]};
+const UNV={na:'這個付款方式的回饋，本頁還沒查證到可靠來源。'};
+const KUMA_CH=['donki','bic','yodo','matsu','daikoku','uniqlo','gu','muji','suica','park'];
+const JIHE_CH=['konbini','park','aeon','dept','bic','yodo','donki'];
+const VISA_TIPS=[{ch:['edion'],d:'台新卡友優惠：愛電王最高 7%（2026/11/1–2027/12/31，不計入回饋）',u:'https://mkpcard.taishinbank.com.tw/tscccms/promotion/detail/WM_20251120101046894',t:'台新日本優惠頁'},{ch:['aeon'],d:'台新卡友優惠：九州 AEON MALL 最高 5%（2026/11/1–2027/2/28，不計入回饋）',u:'https://mkpcard.taishinbank.com.tw/tscccms/promotion/detail/WM_20251120101046894',t:'台新日本優惠頁'},{ch:['bic'],d:'Visa 卡友店家折扣：Bic Camera 免稅後再 95 折（台新 Visa 日本禮遇頁未標日期，不計入回饋）'},{ch:['donki'],d:'Visa 卡友店家折扣：唐吉訶德未稅滿 ¥10,000 免稅後再 95 折（未標日期，不計入回饋）'},{ch:['matsu'],d:'Visa 卡友店家折扣：松本清 3%／5%／7% 折扣（未標日期，不計入回饋）'},{ch:['dept'],d:'Visa 卡友店家折扣：三越伊勢丹憑優惠券 95 折（未標日期，不計入回饋）'}];
+const VISA_SRC={t:'台新：日本 Visa 卡友禮遇',u:'https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/24a73cd6-e231-11f0-b50f-0050568c09e3'};
+const rich={base:[{r:3.3,ch:PHYS.concat('suica','online'),d:'玩旅刷：海外消費 3.3%（含網購）'}]};
+const cubeW={base:[{r:4,ch:['airport'],d:'冬日遊：四大機場指定免稅店 4%'},{r:5,ch:['uniqlo','pokemon'],d:'冬日遊：寶可夢中心、SANRIO、UNIQLO 等指定店 5%'},{r:3.5,ch:PHYS,d:'冬日遊：日本實體消費 3.5%'}],bon:[{r:6.7,cap:400,ch:['bic'],d:'Bic Camera 領券 +6.7%，加碼上限 400 點（最高 10.2%）'}]};
+const MTR=[['matsu',20000,2000,'松本清'],['bic',30000,2000,'Bic Camera'],['donki',10000,1000,'唐吉訶德'],['drug',20000,2000,'Cocokara Fine'],['edion',50000,1500,'EDION 愛電王'],['dept',80000,8000,'三越伊勢丹'],['konbini',1500,150,'7-Eleven'],['park',12500,1250,'東京迪士尼'],['suica',8000,200,'Suica 儲值']].map(([c,min,back,n])=>({ch:[c],min,back,until:'2026/12/31',req:'已在 Mastercard Travel Rewards 註冊並啟用此優惠',d:'Mastercard 回饋：'+n+'滿 ¥'+min.toLocaleString()+' 回 ¥'+back.toLocaleString()+'（每季限一次）'}));
+const MTR_SRC=[{t:'Mastercard Travel Rewards 註冊',u:'https://mtr.mastercardservices.com/zn-TW/login'},{t:'美樂生活 2026 Q4 整理',u:'https://www.beurlife.com/2025/08/mastercard_travel_rewards_in_japan.html'}];
+const cubeT={base:[{r:3,ch:PHYS.concat('suica'),d:'趣旅行：海外實體消費 3%（Level 2）'}],bon:[{r:0.3,ch:PHYS.concat('suica'),d:'國泰理財會員 +0.3%（合計 3.3%）',def:false}]};
+const jiheBase={r:2.5,ch:'all',d:'日圓消費 2.5% 無上限'},jiheDes={r:3,cap:600,ch:JIHE_CH,d:'11 大指定通路 +3%，活動期間上限 NT$600'},jiheSu={r:1.5,ch:['suica'],d:'交通卡儲值 +1.5%（每月登錄，上限見官網）'};
+const CUBE_NO={na:'國泰官網寫明綁定 LINE Pay、街口、全支付等第三方支付不列入指定回饋。',src:[{t:'CUBE 權益方案頁',u:'https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list'}]};
+const MTR_MP=['Mastercard Travel Rewards 是否適用手機支付來源未說明，要拿這項回饋建議刷實體卡'];
+const PAYZ={fee:0,feeNote:'台新Pay+ 掃 PayPay：現行免 1.5% 國外交易服務費',base:[{r:3.8,ch:PHYS,d:'Pay著刷：台新Pay／台新Pay+ 3.8%'}],bon:[{r:6.2,cap:50,ch:PHYS,d:'台新Pay+ 新戶加碼 +6.2%，上限 50 點，每月前 5,000 名',def:false}],note:['扣款匯率用台新的日圓「現金賣出匯率」，比即期匯率差（臺銀 12/12 現金賣出 0.2087、即期賣出 0.2077，約差 0.5%），本頁未把匯差算進去','免手續費官網只寫「現行」，沒有寫到期日','3.8% 需用台新帳戶自動扣繳 Richart 卡費，未設定只有 1.3%','新戶加碼與日本活動期間 2026/8/1–12/31；單筆上限 NT$5 萬、每月 NT$30 萬','需在 Richart Life App 切到「Pay著刷」','店家要能掃 PayPay；2026/2 起台新Pay+ 可在日本掃 PayPay'],src:[{t:'台新Pay+ 日本 PayPay 活動頁',u:'https://mkp.taishinbank.com.tw/TsCms/marketing/expose/WM_20260128095425540/index.html'},{t:'科技新報：台新Pay+ 開通日本 PayPay',u:'https://technews.tw/2026/02/03/paypay-jp/'}]};
+const HOLI={base:[{r:2,ch:PHYS.concat('suica','online'),d:'假日刷：國定假日全通路 2%',req:'今天是台灣國定假日',def:false}]};
+const CBDAY={base:[{r:10,ch:['park'],d:'慶生月：東京迪士尼、USJ 10%',req:'這個月是我的生日月',def:false}]};
+const CKID={base:[{r:5,ch:['park'],d:'童樂匯：東京迪士尼、USJ 5%',req:'已達成童樂匯解鎖條件',def:false}]};
+const C=[
+{id:'richartT',g:'richart',tips:VISA_TIPS,n:'台新 Richart｜玩旅刷',per:'2026/7/1–2027/12/31',
+ pay:{card:rich,mpay:rich,tpay:{na:'玩旅刷不含台新Pay+，掃 PayPay 請看「Pay著刷」那一列。'},linepay:{na:'玩旅刷不適用 LINE Pay；LINE Pay 也已退出日本。',src:NOLP.src},ewallet:{na:'台新官網列街口、全支付等為不適用加碼方案。'}},
+ cond:['需在 Richart Life App 切到「玩旅刷」（每天可切一次，當天消費依當天方案）','可用實體卡、台新Pay、Apple Pay、Google Wallet、Samsung Pay','3.3% 需用台新帳戶自動扣繳卡費（Level 2）','你的 Richart 是 Visa 卡，Mastercard Travel Rewards 滿額回饋不適用'],
+ src:[{t:'台新銀行官網',u:'https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/'}]},
+{id:'richartP',g:'richart',n:'台新 Richart｜Pay著刷',per:'2026/7/1–2027/12/31',
+ pay:{card:{na:'Pay著刷只算台新Pay／台新Pay+ 付款。'},mpay:{na:'Pay著刷只算台新Pay／台新Pay+ 付款。'},tpay:PAYZ,
+  linepay:{na:'Pay著刷的 LINE Pay 2.3% 限台灣、台幣交易；LINE Pay 也已退出日本。',src:NOLP.src},ewallet:{na:'只有台新Pay／台新Pay+ 適用。'}},
+ cond:['需在 Richart Life App 切到「Pay著刷」','台新Pay+ 只能綁台新的卡；需在 App「海外支付」完成註冊'],
+ src:[{t:'台新銀行官網',u:'https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/'}]},
+{id:'richartH',g:'richart',n:'台新 Richart｜假日刷',per:'2026/7/1–2027/12/31',
+ pay:{card:HOLI,mpay:HOLI,tpay:{na:'官網沒有說明台新Pay+ 在日本掃 PayPay 是否適用假日刷；在日本用台新Pay+ 請選 Pay著刷。'},linepay:{na:'LINE Pay 已退出日本，不能在日本店家付款。',src:NOLP.src},ewallet:{na:'台新官網列街口、全支付等為不適用加碼方案。'}},
+ cond:['只在台灣政府公告的國定假日適用，不分通路','需在 Richart Life App 切到「假日刷」','回饋比玩旅刷、Pay著刷低，通常不會選'],
+ src:[{t:'台新銀行官網',u:'https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/'}]},
+{id:'cubeW',g:'cubejcb',n:'國泰 CUBE 卡（冬日遊，限 JCB 卡）',per:'2026/12/1–12/31',
+ pay:{card:cubeW,mpay:Object.assign({note:['冬日遊官網寫 Apple Pay 適用，Google Pay 未提及']},cubeW),tpay:NOTP,linepay:CUBE_NO,ewallet:CUBE_NO},
+ cond:['只限 CUBE「JCB」卡；Visa／Mastercard 切冬日遊只有 0.3%','需在 CUBE App 切換「冬日遊」','Bic Camera 加碼要在消費前先領券','交通卡儲值與網購的冬日遊回饋，來源未載明'],
+ src:[{t:'國泰世華冬日遊活動頁',u:'https://www.cathaybk.com.tw/cathaybk/promo/event/credit-card/product/jcbjprewards/index.html'},{t:'CUBE 權益方案頁',u:'https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list'},{t:'寶可孟整理',u:'https://pokem.tw/cube-jcb-winter-trip/'}]},
+{id:'cubeT',g:'cube',n:'國泰 CUBE｜趣旅行',per:'2026/1/1–12/31',
+ pay:{card:Object.assign({off:MTR,src:MTR_SRC},cubeT),mpay:Object.assign({note:MTR_MP,off:MTR.filter(x=>x.ch[0]==='suica'),src:MTR_SRC},cubeT),tpay:NOTP,linepay:CUBE_NO,ewallet:CUBE_NO},
+ cond:['需在 CUBE App 切換「趣旅行」','可用實體卡或 Apple Pay、Samsung Pay、Google Pay','Suica／PASMO／ICOCA 需用 Apple Wallet 儲值','日本網購不在趣旅行範圍'],
+ src:[{t:'CUBE 權益方案頁',u:'https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list'},cf]},
+{id:'cubeB',g:'cube',n:'國泰 CUBE｜慶生月',per:'2026/10/1–12/31',
+ pay:{card:Object.assign({off:MTR,src:MTR_SRC},CBDAY),mpay:Object.assign({note:MTR_MP},CBDAY),tpay:NOTP,linepay:CUBE_NO,ewallet:CUBE_NO},
+ cond:['只在你的生日月可以切換「慶生月」','日本適用通路只有東京迪士尼、USJ 10%（另有 Klook 3.5%）'],
+ src:[{t:'CUBE 權益方案頁',u:'https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list'}]},
+{id:'cubeK',g:'cube',n:'國泰 CUBE｜童樂匯',per:'2026/7/1–12/31',
+ pay:{card:Object.assign({off:MTR,src:MTR_SRC},CKID),mpay:Object.assign({note:MTR_MP},CKID),tpay:NOTP,linepay:CUBE_NO,ewallet:CUBE_NO},
+ cond:['需達成每月檢核的解鎖條件才有 5%','日本適用通路只有東京迪士尼、USJ（親子育樂 5%）'],
+ src:[{t:'CUBE 權益方案頁',u:'https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list'}]},
+{id:'jihe',g:'jihe',tips:[{ch:['dept'],d:'JCB 活動：三越伊勢丹刷 JCB 滿 ¥50,000 最高 20%（登錄 11/2–12/31，消費 12/1–12/31，不計入回饋）',u:'https://www.specialoffers.jcb/zh-tw/promotion/nowonjapan/',t:'JCB 活動頁'},{ch:['dept'],d:'上面 JCB 活動資訊取自 CashFeel 整理',u:'https://www.cashfeel.com.tw/article/%E6%97%A5%E6%9C%AC-%E4%BF%A1%E7%94%A8%E5%8D%A1-%E6%8E%A8%E8%96%A6',t:'CashFeel'}],n:'聯邦吉鶴卡（JCB）',per:'2026/7/1–12/31',
+ pay:{card:{base:[jiheBase],bon:[jiheDes,jiheSu]},
+  mpay:{base:[jiheBase],bon:[{r:1.5,cap:600,ch:PHYS,d:'Apple Pay／Google Pay 感應 +1.5%（需登錄），每月上限 NT$600'},{r:1,cap:200,ch:PHYS,d:'前月帳單滿 NT$3 萬，感應再 +1%，每月上限 NT$200'},jiheDes,jiheSu],
+   note:['有整理文章指出：Apple Pay 若以 QUICPay 結帳可能不算感應加碼，結帳前請看官網規定'],src:[{t:'凱子凱整理（QUICPay 說明）',u:'https://ksk.tw/blog/post/355389628'}]},
+  tpay:NOTP,linepay:NOLP,ewallet:UNV},
+ cond:['11 大通路：7-11、全家、LAWSON、東京迪士尼、USJ、AEON、三越、高島屋、Bic Camera、Yodobashi、唐吉訶德','核卡 6 個月內新戶，日本實體再 +3%'],
+ src:[{t:'聯邦銀行官網',u:'https://card.ubot.com.tw/CardDetail/cardDetail202'},{t:'聯邦活動登錄',u:'https://card.ubot.com.tw/eCard/activity_login/register_activity.aspx'},{t:'CreditCards 整理（12/11 更新）',u:'https://creditcards.com.tw/creditcard/ubot-jiho-card/'},nl]},
+{id:'uniopen',g:'uniopen',n:'中信 uniopen 聯名卡',per:'2026/9/1–12/31',
+ pay:{card:{base:[{r:2,ch:'all',d:'海外消費 2% 無上限'}],bon:[{r:1,ch:PHYS,d:'海外實體店 +1% 無上限'},{r:8,cap:500,ch:PHYS,d:'海外實體店 +8%，每月每戶上限 NT$500'}]},mpay:UNV,tpay:NOTP,linepay:NOLP,ewallet:UNV},
+ cond:['加碼只限海外實體店','需付 1.5% 海外手續費'],src:[{t:'中信銀行官網',u:'https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/C_uniopen.html'},nl,cf]},
+{id:'kumamon',g:'kumamon',n:'玉山熊本熊卡',per:'2026/7/1–12/31',
+ pay:{card:{base:[{r:2.5,ch:PHYS.concat('suica'),d:'日本消費 2.5% 無上限'},{r:1,ch:['online'],d:'非實體消費 1%'}],bon:[{r:6,cap:500,ch:KUMA_CH,d:'指定通路 +6%（需登錄），每期每戶上限 NT$500'}]},mpay:UNV,tpay:NOTP,linepay:NOLP,
+  ewallet:{fee:0,feeNote:'玉山Wallet 掃 PayPay：免 1.5% 手續費',base:[{r:0,ch:PHYS,d:'用玉山Wallet 掃 PayPay'}],bon:[{r:3.5,cap:100,ch:PHYS,d:'玉山Wallet 掃 PayPay 3.5%，每季每戶上限 NT$100，免 1.5% 手續費'}]}},
+ cond:['2025/7/1 起需付 1.5% 海外手續費'],src:[{t:'玉山銀行官網',u:'https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/kumamon_card'},nl,cf]},
+{id:'fubonj',g:'fubonj',n:'富邦 J 卡',per:'2026/4/1–12/31',
+ pay:{card:{base:[{r:3,ch:'all',d:'日韓泰消費 3% 無上限'}],bon:[{r:3,cap:1000,min:1000,ch:PHYS,d:'日本實體店單筆滿 NT$1,000 再 +3%，每季上限 NT$1,000'}]},
+  mpay:{base:[{r:3,ch:'all',d:'日韓泰消費 3% 無上限'}],bon:[{r:7,cap:200,min:2000,ch:['suica'],d:'Apple Pay 儲值交通卡單筆滿 NT$2,000 再 +7%，上限 NT$200'}]},tpay:NOTP,linepay:NOLP,ewallet:UNV},
+ cond:['加碼需每月登錄（名額有限）'],src:[{t:'台北富邦銀行官網',u:'https://www.fubon.com/banking/personal/credit_card/all_card/omiyage/omiyage.htm'},nl]},
+{id:'sinopac',g:'sinopac',n:'永豐幣倍卡',per:'2026/7/1–12/31',
+ pay:{card:{base:[{r:2,ch:'all',d:'海外消費 2% 無上限'}],bon:[{r:4,cap:800,ch:PHYS.concat('online'),d:'海外實體、指定網購 +4%，每月上限 NT$800'}]},
+  mpay:{base:[{r:2,ch:'all',d:'海外消費 2% 無上限'}],bon:[{r:4,cap:800,ch:PHYS.concat('suica'),d:'海外實體、Apple Pay 儲值交通卡 +4%，每月上限 NT$800'}]},tpay:NOTP,linepay:NOLP,ewallet:UNV},
+ cond:['加碼需電子帳單＋永豐帳戶扣繳，且為「大戶」或前月平均資產 ≥ NT$10 萬'],src:[{t:'永豐銀行官網',u:'https://bank.sinopac.com/sinopacBT/personal/credit-card/introduction/bankcard/dual-currency-card.html'},{t:'美樂生活整理',u:'https://www.beurlife.com/2020/04/sinopac_dual_currency_card_intro.html'}]}
+];
+const GROUPS=[['richart','台新 Richart 卡'],['cube','國泰 CUBE 卡（Mastercard／Visa）'],['cubejcb','國泰 CUBE JCB 卡（冬日遊）'],['jihe','聯邦吉鶴卡'],['uniopen','中信 uniopen 卡'],['kumamon','玉山熊本熊卡'],['fubonj','富邦 J 卡'],['sinopac','永豐幣倍卡']];
+let myEdit=false;
+let mine=LS.get('jp.mine',['richart','cube','jihe']);
+let custom=LS.get('jp.custom',[]);
+function buildCustom(u){
+  const ch=PHYS.concat('suica');const cond=u.cd?'加碼條件：'+u.cd:'加碼條件未填';
+  const rule={fee:u.f??1.5,base:[{r:u.p,ch,d:'日本實體 '+u.p+'%'},{r:u.o??u.p,ch:['online'],d:'日本網購 '+(u.o??u.p)+'%'}],
+    bon:u.b?[{r:u.b,cap:u.c||null,ch,d:'加碼 +'+u.b+'%'+(u.c?'，上限 NT$'+u.c:'')+(u.cd?'（'+u.cd+'）':'')}]:[]};
+  const no={na:'自訂卡片只計算信用卡直接刷卡或手機支付。'};
+  return{id:u.id,g:u.id,n:u.n+'（自訂）',per:'依你填寫的資料',pay:{card:rule,mpay:rule,tpay:no,linepay:no,ewallet:no},
+    cond:['數字由你自行輸入，本頁未查證',cond,'需付的海外手續費請依該卡規定'],src:u.u?[{t:'你提供的來源',u:u.u}]:[]};
+}
+function allCards(){return C.concat(custom.map(buildCustom))}
+function groupName(g){const b=GROUPS.find(x=>x[0]===g);if(b)return b[1];const u=custom.find(x=>x.id===g);return u?u.n+'（自訂）':g}
+
+const REQ=[['新戶加碼','我是台新Pay+ 新戶且搶到名額'],['理財會員','我是國泰理財會員'],['前月帳單','前月帳單滿 NT$3 萬'],['11 大指定','本期 NT$600 額度還沒用完'],['領券','已在消費前領券'],['玉山Wallet','本季 NT$100 額度還沒用完'],['+8%','本月 NT$500 額度還沒用完'],['+4%','符合大戶或資產條件'],['登錄','已完成登錄'],['再 +3%','已完成登錄'],['再 +7%','已完成登錄']];
+const UB='https://card.ubot.com.tw/eCard/activity_login/register_activity.aspx',FB='https://www.fubon.com/banking/personal/credit_card/all_card/omiyage/omiyage.htm';
+const REG=[['感應 +1.5%',{u:UB,t:'聯邦活動登錄',q:'每月需登錄；來源未提到名額上限'}],['交通卡儲值 +1.5%',{u:UB,t:'聯邦活動登錄',q:'每月 15 日 10:00 開放登錄；來源未提到名額上限'}],
+ ['指定通路 +6%',{u:'https://esun.co/SCUwc',t:'玉山登錄頁',q:'來源未提到名額上限'}],['日本實體店單筆滿',{u:FB,t:'富邦官網（網銀／Fubon+ App 登錄）',q:'每季 60,000 名，每月 20 日 16:00 開放，額滿為止'}],
+ ['再 +7%',{u:FB,t:'富邦官網（網銀／Fubon+ App 登錄）',q:'每季 30,000 名，每月 18 日 16:00 開放，額滿為止'}],['新戶加碼',{u:'https://mkp.taishinbank.com.tw/TsCms/marketing/expose/WM_20260128095425540/index.html',t:'台新Pay+ 活動頁（App「海外支付」註冊）',q:'每月前 5,000 名，額滿為止'}],
+ ['Mastercard 回饋',{u:'https://mtr.mastercardservices.com/zn-TW/login',t:'Mastercard Travel Rewards 註冊',q:'不限名額；每項優惠每季限用一次，消費前要先啟用'}],['領券',{u:'https://www.cathaybk.com.tw/cathaybk/promo/event/credit-card/product/jcbjprewards/index.html',t:'國泰冬日遊活動頁（App 領券）',q:'加碼上限 400 點；來源未提到領券名額'}]];
+const regOf=d=>(REG.find(([k])=>d.includes(k))||[])[1];
+const reqOf=d=>(REQ.find(([k])=>d.includes(k))||[,'符合條件'])[1];
+let opt=LS.get('jp.opt',{});
+function run(rule,key,amtY,g){
+  if(!rule)return{na:UNV.na};if(rule.na)return{na:rule.na,src:rule.src};
+  const amt=amtY*fx;let rw=0;const items=[];const has=x=>x.ch==='all'||x.ch.includes(key);
+  const b=(rule.base||[]).find(has);if(!b)return{na:'這個通路不適用此付款方式或方案（或來源未載明）。'};
+  const bv=amt*b.r/100;
+  if(b.req){const k=g+'|'+b.d,on=opt[k]??(b.def!==false);if(on)rw+=bv;items.push({d:b.d,v:bv,on,k,req:b.req})}
+  else{rw+=bv;items.push({d:b.d,v:bv,fixed:1,on:1})}
+  for(const x of rule.bon||[]){if(!has(x))continue;
+    const fixed=/無上限/.test(x.d)&&x.cap==null&&!/登錄/.test(x.d);
+    const k=g+'|'+x.d,on=fixed||(opt[k]??(x.def!==false));
+    if(x.min&&amt<x.min){items.push({d:x.d,v:0,fixed,on:0,k,req:reqOf(x.d),miss:'未達單筆 NT$'+x.min.toLocaleString()});continue}
+    const raw=amt*x.r/100,v=x.cap!=null?Math.min(raw,x.cap):raw;
+    if(on)rw+=v;items.push({d:x.d,v,fixed,on,k,req:reqOf(x.d),capped:x.cap!=null&&raw>x.cap});
+  }
+  for(const o of rule.off||[]){if(!o.ch.includes(key))continue;if(o.until&&today>endOf(o.until)){items.push({d:o.d,v:0,on:0,k:'x',req:'',miss:'已於 '+o.until+' 結束，等待新一季更新'});continue}const k=g+'|'+o.d,met=amtY>=o.min,on=met&&(opt[k]??true);if(on)rw+=o.back*fx;
+    items.push({d:o.d,v:met?o.back*fx:0,on,k,req:o.req||'符合條件',miss:met?'':'未達 ¥'+o.min.toLocaleString()+' 門檻'})}
+  const fee=rule.fee??1.5,fv=amt*fee/100,gross=rw;rw-=fv;
+  items.push({d:fee?'海外交易手續費 '+fee+'%':(rule.feeNote||'免海外交易手續費'),v:-fv,fixed:1,on:1,fee:1});
+  return{rw,gross,rate:amt?rw/amt*100:0,items,note:rule.note||[],src:rule.src||[]};
+}
+
+/* ---------- 比價 ---------- */
+function prodCard(p){
+  const jt=p.jp*fx,diff=p.tw-jt,pct=diff/p.tw*100,mx=Math.max(jt,p.tw);
+  const cheap=diff>0;
+  return `<article class="p"><div class="top"><div><span class="small">${esc(p.b)}</span><h3>${esc(p.n)}</h3></div>
+  <span class="tag ${cheap?'g':''}">${cheap?'日本便宜':'台灣便宜'} ${Math.abs(pct).toFixed(0)}%</span></div>
+  <div class="bars"><div class="bar jp"><span>日本</span><i><b style="width:${jt/mx*100}%"></b></i><span><b>${yen(p.jp)}</b> ≈ ${nt(jt)}</span></div>
+  <div class="bar"><span>台灣</span><i><b style="width:${p.tw/mx*100}%"></b></i><span><b>${nt(p.tw)}</b></span></div></div>
+  <div class="top" style="align-items:center"><div><span class="big" style="color:${cheap?'var(--ok)':'var(--red)'}">${cheap?'省':'貴'} ${nt(Math.abs(diff))}</span><div class="small">若辦退稅，最多可再退稅額 ${yen(p.jp/11)}（扣手續費前）</div></div>
+  <button class="btn sm" data-add="${esc(p.id)}">加入清單</button></div>
+  ${p.note?`<p class="small" style="margin:8px 0 0">${esc(p.note)}</p>`:''}
+  <div class="src"><a href="${p.ju}" target="_blank" rel="noopener">${esc(p.jl||'Apple 日本官網')}</a><a href="${p.tu}" target="_blank" rel="noopener">${esc(p.tl||'Apple 台灣官網')}</a>${p.tu2?`<a href="${p.tu2}" target="_blank" rel="noopener">${esc(p.tl2)}</a>`:''}<span class="small">查證 2026/12/12</span></div></article>`;
+}
+function offLinks(q){
+  const e=encodeURIComponent(q||'');const g=s=>'https://www.google.com/search?q='+encodeURIComponent('site:'+s+' '+(q||''));
+  const L=[
+   ['UNIQLO 日本','https://www.uniqlo.com/jp/ja/search?q='+e],['UNIQLO 台灣','https://www.uniqlo.com/tw/zh_TW/search?q='+e],
+   ['GU 日本','https://www.gu-global.com/jp/ja/search?q='+e],['GU 台灣','https://www.gu-global.com/tw/zh_TW/search?q='+e],
+   ['Apple 日本','https://www.apple.com/jp/search/'+e],['Apple 台灣','https://www.apple.com/tw/search/'+e],
+   ['無印良品 日本',g('muji.com/jp')],['無印良品 台灣',g('shop.muji.tw')]];
+  return L.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}<span>搜尋「${esc(q||'全部')}」</span></a>`).join('');
+}
+function renderCompare(){
+  const q=$('#q').value.trim();const ql=q.toLowerCase();
+  const hits=ql?P.filter(p=>(p.n+' '+p.b+' '+p.k).toLowerCase().includes(ql)||ql.split(/\s+/).every(w=>(p.n+' '+p.k).toLowerCase().includes(w))):P;
+  $('#plist').innerHTML=hits.length?hits.map(prodCard).join(''):`<div class="empty">已查證價格的商品裡沒有「${esc(q)}」。<br>可以用下方連結到官網即時查詢，查到價格後在清單頁自己新增。</div>`;
+  $('#olinks').innerHTML=offLinks(q);
+  $('#qc').innerHTML=QUICK.map(w=>`<button type="button" class="${w===q?'on':''}" data-q="${esc(w)}">${esc(w)}</button>`).join('');
+}
+
+/* ---------- 清單（雲端 db，退回本機） ---------- */
+const CAT_DEF=['3C 電子','藥妝保養','服飾','零食伴手禮','其他'];
+let cats=(LS.get('jp.cats',null)||CAT_DEF).filter(c=>typeof c==='string'&&c.trim()).map(c=>c.slice(0,12));if(!cats.includes('其他'))cats.push('其他');
+const openMore=new Set();let formImg='';
+let catEdit=false,formCats=new Set(),listCat='',editItem=null,linkP=null;
+const saveCats=()=>LS.set('jp.cats',cats);
+const CAT_PAL=['#8b6a4f','#5d6b3a','#4f6d8a','#b0603f','#a8862f','#7d5677','#3f7a73','#a65d6b'];
+const catColor=c=>c==='其他'?'#8a857c':CAT_PAL[Math.max(0,cats.indexOf(c))%CAT_PAL.length];
+const P_DATE='2026/12/12';
+const BRANDS=[
+ ['uniqlo','UNIQLO','uniqlo.com/jp','uniqlo.com/tw'],['gu','GU','gu-global.com/jp','gu-global.com/tw'],['muji','無印良品 MUJI','muji.com/jp','muji.com/tw'],
+ ['zara','ZARA','zara.com/jp','zara.com/tw'],['hm','H&M','hm.com/ja_jp',''],['gap','GAP','gap.co.jp',''],
+ ['nike','Nike','nike.com/jp','nike.com/tw'],['adidas','adidas','adidas.jp','adidas.com.tw'],['nb','New Balance','newbalance.jp','newbalance.com.tw'],
+ ['asics','ASICS','asics.com/jp','asics.com/tw'],['onitsuka','Onitsuka Tiger 鬼冢虎','onitsukatiger.com/jp','onitsukatiger.com/tw'],['puma','PUMA','jp.puma.com',''],
+ ['converse','CONVERSE','converse.co.jp','converse.com.tw'],['vans','VANS','vans.co.jp','vans.com.tw'],['skechers','SKECHERS','skechers.jp',''],
+ ['hoka','HOKA','hoka.com/jp',''],['on','On','on.com/ja-jp','on.com/zh-tw'],['tnf','THE NORTH FACE','goldwin.co.jp','thenorthface.com.tw'],
+ ['other','其他品牌','','']];
+const brandOf=id=>BRANDS.find(b=>b[0]===id)||BRANDS[0];
+const brandName=i=>i.brand==='other'?(i.bname||'其他品牌'):brandOf(i.brand||'uniqlo')[1];
+const codeClean=v=>String(v||'').replace(/[^0-9A-Za-z-]/g,'').slice(0,20);
+const codeUrls=(c,bid,bname)=>{const b=brandOf(bid||'uniqlo'),n=bid==='other'?(bname||''):b[1].split(' ')[0],g=q=>'https://www.google.com/search?q='+encodeURIComponent(q);
+  return {jp:g(b[2]?'site:'+b[2]+' '+c:n+' '+c+' 日本 公式'),tw:g(b[3]?'site:'+b[3]+' '+c:n+' '+c+' 台灣 官網'),g:g(n+' '+c)}};
+const pOf=i=>i&&i.pid?P.find(p=>p.id===i.pid):null;
+const priceOf=i=>{const p=pOf(i);return p&&!i.man?{jpy:p.jp,twd:p.tw}:{jpy:+i.jpy||0,twd:+i.twd||0}};
+const autoCat=p=>{const c=/apple|sony|任天堂/i.test(p.b)?'3C 電子':/uniqlo|gu/i.test(p.b)?'服飾':'';return cats.includes(c)?c:''};
+const catsOf=i=>{const a=(Array.isArray(i.cats)?i.cats:(i.cat?[i.cat]:[])).filter(c=>cats.includes(c));return a.length?a:['其他']};
+let items=LS.get('jp.items',[]);let db=null,uid=null,dbLive=false;
+const newId=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function persistLocal(){LS.set('jp.items',items)}
+async function saveItem(it){persistLocal();renderList();if(db&&uid){try{await db.doc('data/users/'+uid+'/'+it.id).set(it)}catch(e){setSync('雲端儲存失敗，已先存在這台裝置')}}}
+async function delItem(id){items=items.filter(i=>i.id!==id);persistLocal();renderList();if(db&&uid){try{await db.doc('data/users/'+uid+'/'+id).delete()}catch(e){}}}
+function setSync(t){$('#sync').textContent=t}
+function addItem(o){const it=Object.assign({id:newId(),qty:1,done:false,ch:'general',created:Date.now(),upd:Date.now()},o);items.push(it);saveItem(it);return it}
+function renderList(){
+  const sorted=items.slice().sort((a,b)=>(a.done-b.done)||(a.created-b.created));
+  const todo=items.filter(i=>!i.done),selI=items.filter(i=>i.sel);
+  const sumY=selI.reduce((s,i)=>s+priceOf(i).jpy*(i.qty||1),0);
+  const sav=todo.reduce((s,i)=>{const p=priceOf(i);return s+(p.twd?(p.twd-p.jpy*fx)*(i.qty||1):0)},0);
+  $('#tot').innerHTML=`<div><small>商品數量（已勾選／全部）</small><b>${selI.length} <span style="font-size:.8em;opacity:.75">/ ${items.length} 項</span></b></div><div><small>勾選商品總計</small><b>${sumY?'≈ '+nt(sumY*fx):'NT$0'}</b><small>${yen(sumY)}</small></div>`;
+  $('#nb').textContent=todo.length?` (${todo.length})`:'';
+  const TAX_SRC='<a href="https://www.fun-japan.jp/tw/articles/14790" target="_blank" rel="noopener">來源</a>';
+  const tipsOf=(i,p,pr)=>{const t=[],q=i.qty||1;
+    if(pr.jpy)t.push(`退稅：消費稅 10%，約可退 ${yen(pr.jpy*q/11)}（扣手續費前）`);
+    if(p&&p.note)t.push(esc(p.note));
+    return t.map(x=>`<li>${x}</li>`).join('')};
+  const fmtD=t=>{const d=new Date(t);return isNaN(d)?'':d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()};
+  const row=i=>{const u=safeUrl(i.url),p=pOf(i),pr=priceOf(i);
+   const cu=i.code?codeUrls(i.code,i.brand,i.bname):null;const ju=p?p.ju:(cu?cu.jp:''),tu=p?p.tu:(cu?cu.tw:'');
+   const upd=p&&!i.man?P_DATE+' 官網查證':(fmtD(i.upd||i.created)?fmtD(i.upd||i.created)+' 手動輸入':'');
+   const btn=(h,t,c)=>h?`<a class="golink ${c}" href="${esc(h)}" target="_blank" rel="noopener">${t} ↗</a>`:`<span class="golink ${c} off" title="沒有連結">${t} —</span>`;
+   const tips=tipsOf(i,p,pr);const ed=editItem===i.id;
+   const PEN='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+   const BIN='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>';
+   return `<div class="ic ${i.done?'done':''} ${ed?'editing':''}">
+   <div class="ich"><input type="checkbox" data-done="${esc(i.id)}" ${i.done?'checked':''} aria-label="已購買">${/^data:image\/(jpeg|png|webp);base64,/.test(i.img||'')?`<img class="thumb" src="${i.img}" alt="">`:''}
+    <div class="icn"><div class="tags">${catsOf(i).map(c=>`<span class="tag" style="--cc:${catColor(c)}">${esc(c)}</span>`).join('')}</div>
+    <div class="nm"><b>${esc(i.name)}</b>${(i.qty||1)>1?` <span class="small">×${i.qty}</span>`:''}${i.code?` <span class="small">${esc(brandName(i))} ${esc(i.code)}</span>`:''}</div></div>
+    <button type="button" class="iconbtn ${ed?'on':''}" data-ced="${esc(i.id)}" aria-label="編輯商品">${PEN}</button><button type="button" class="iconbtn" data-del="${esc(i.id)}" aria-label="刪除商品">${BIN}</button></div>
+   <div class="pbox2"><div class="jp"><small><i>JP</i> 日本官網價</small><b>${pr.jpy?nt(pr.jpy*fx):'未填'}</b><small>${pr.jpy?yen(pr.jpy)+((i.qty||1)>1?' / 件':''):'—'}</small></div>
+    <div class="tw"><small><i>TW</i> 台灣官網價</small><b>${pr.twd?nt(pr.twd):'未填'}</b><small>${p?(i.man?'手動價格':'官網標準售價'):(pr.twd?'手動輸入':'—')}</small></div></div>
+   ${tips?`<div class="notebar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5"/></svg><ul>${tips}</ul></div>`:''}
+   <div class="icf">${upd?`<span class="upd">價格更新 ${esc(upd)}</span>`:''}<span style="flex:1"></span>${btn(ju,'日官網','jp')}${btn(tu,'台官網','tw')}</div>
+   ${ed?`<div class="morebox">
+     <div class="mrow"><span>商品圖片</span><span class="imgrow"><label class="btn sm ghost upl">📷 ${i.img?'更換':'新增'}圖片<input type="file" accept="image/*" data-fimg="${esc(i.id)}" hidden></label>${i.img?`<button type="button" class="lnk" data-imgdel="${esc(i.id)}">移除</button>`:''}</span></div>
+     <label class="mrow"><span>商品名稱</span><input class="mi" maxlength="60" value="${esc(i.name)}" data-fname="${esc(i.id)}"></label>
+     <label class="mrow"><span>日幣價格（¥）</span><input class="mi jp" type="number" inputmode="numeric" min="0" placeholder="未填" value="${pr.jpy||''}" data-pj="${esc(i.id)}"></label>
+     <label class="mrow"><span>台幣價格（NT$）</span><input class="mi tw" type="number" inputmode="numeric" min="0" placeholder="未填" value="${pr.twd||''}" data-pt="${esc(i.id)}"></label>
+     <div class="mrow"><span>數量</span><div class="qty"><button data-q1="${esc(i.id)}" aria-label="減少">−</button><b>${i.qty||1}</b><button data-q2="${esc(i.id)}" aria-label="增加">＋</button></div></div>
+     <label class="mrow"><span>品牌</span><select class="mi" data-fbrand="${esc(i.id)}">${BRANDS.map(b=>`<option value="${b[0]}" ${(i.brand||'uniqlo')===b[0]?'selected':''}>${esc(b[1])}</option>`).join('')}</select></label>
+     ${i.brand==='other'?`<label class="mrow"><span>品牌名稱</span><input class="mi" maxlength="30" value="${esc(i.bname||'')}" data-fbname="${esc(i.id)}"></label>`:''}
+     <label class="mrow"><span>商品編號</span><input class="mi" maxlength="20" placeholder="可留空" value="${esc(i.code||'')}" data-fcode="${esc(i.id)}"></label>
+     ${cu?`<div class="mrow"><span></span><span class="codelinks"><a href="${esc(cu.jp)}" target="_blank" rel="noopener" class="golink jp">日本官網 ↗</a><a href="${esc(cu.tw)}" target="_blank" rel="noopener" class="golink tw">台灣官網 ↗</a><a href="${esc(cu.g)}" target="_blank" rel="noopener" class="golink">Google ↗</a></span></div>`:''}
+     <label class="mrow"><span>價格來源連結</span><input class="mi" type="url" placeholder="https://（可留空）" value="${esc(u||'')}" data-furl="${esc(i.id)}"></label>
+     ${p?`<div class="mrow"><span>價格來源</span><span>${i.man?'手動價格（不隨官網更新）<button type="button" class="lnk" data-relink="'+esc(i.id)+'">改回官網價</button>':'官網價，每週自動更新'}</span></div>`:''}
+     ${u?`<div class="mrow"><span></span><a href="${esc(u)}" target="_blank" rel="noopener">開啟價格來源 ↗</a></div>`:''}
+     <div class="mrow"><span>種類（可複選）</span></div><div class="chips tagedit">${cats.map(c=>`<button type="button" style="--cc:${catColor(c)}" class="ctab ${(Array.isArray(i.cats)?i.cats:(i.cat?[i.cat]:[])).includes(c)?'on':''}" data-ctog="${esc(i.id)}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="mrow"><button class="btn sm ghost" data-pay="${esc(i.id)}">結帳刷哪張</button><button class="btn sm ghost" data-ced="${esc(i.id)}">完成</button></div>
+    </div>`:''}
+   </div>`};
+  const shown=listCat==='__done'?sorted.filter(i=>i.done):sorted.filter(i=>!listCat||catsOf(i).includes(listCat));
+  $('#items').innerHTML=shown.length?shown.map(row).join('')
+   :(sorted.length?`<div class="empty">${listCat==='__done'?'還沒有已購買的商品。':'「'+esc(listCat)+'」裡還沒有商品。'}</div>`:`<div class="empty">清單是空的。<br>按上方「＋ 新增商品」加入。</div>`);
+  renderCats();
+}
+function renderCats(){
+  if(listCat&&listCat!=='__done'&&!cats.includes(listCat))listCat='';
+  [...formCats].forEach(c=>{if(!cats.includes(c))formCats.delete(c)});
+  const ICON=`<button type="button" id="catedit" class="ico" aria-label="${catEdit?'完成編輯':'編輯種類'}" aria-pressed="${catEdit}">${catEdit?'✓':'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>'}</button>`;
+  const n=c=>items.filter(i=>catsOf(i).includes(c)).length;
+  $('#cattabs').classList.toggle('edit',catEdit);$('#catadder').hidden=!catEdit;
+  $('#cattabs').innerHTML=ICON+(catEdit
+    ?cats.map(c=>`<button type="button" class="chip" data-id="${esc(c)}">${esc(c)}${c==='其他'?'':`<span class="x" data-catdel="${esc(c)}" role="button" aria-label="刪除 ${esc(c)}">×</span>`}</button>`).join('')
+    :`<button type="button" class="${listCat?'':'on'}" data-tab="">全部 ${items.length}</button>`+cats.map(c=>`<button type="button" class="ctab ${listCat===c?'on':''}" style="--cc:${catColor(c)}" data-tab="${esc(c)}">${esc(c)} ${n(c)}</button>`).join('')+`<button type="button" class="ctab ${listCat==='__done'?'on':''}" style="--cc:#6f6a62" data-tab="__done">✓ 已購買 ${items.filter(i=>i.done).length}</button>`);
+  $('#catchips').innerHTML=cats.map(c=>`<button type="button" class="ctab ${formCats.has(c)?'on':''}" style="--cc:${catColor(c)}" data-catpick="${esc(c)}">${esc(c)}</button>`).join('');
+}
+function renderSugg(){
+  const q=$('#an').value.trim().toLowerCase();
+  const hit=q&&!linkP?P.filter(p=>(p.n+' '+p.b+' '+p.k).toLowerCase().includes(q)).slice(0,6):[];
+  $('#sugg').innerHTML=hit.map(p=>`<button type="button" data-pick="${p.id}">${esc(p.n)}<small>日本 ${yen(p.jp)}｜台灣 ${nt(p.tw)}</small></button>`).join('');
+  const L=$('#linked');L.hidden=!linkP;
+  if(linkP)L.innerHTML=`已帶入官網價格：日本 ${yen(linkP.jp)}、台灣 ${nt(linkP.tw)}（可在下方直接改成手動價格）<br><a href="${esc(linkP.ju)}" target="_blank" rel="noopener">${esc(linkP.jl||'日本官網')}</a><a href="${esc(linkP.tu)}" target="_blank" rel="noopener">${esc(linkP.tl||'台灣官網')}</a><button type="button" class="lnk" id="unlink">取消連動</button>`;
+}
+async function initDb(){
+  try{
+    if(!window.claude?.use){setSync('清單存在這台裝置的瀏覽器裡');return}
+    db=await window.claude.use('db');const user=await window.claude.use('user');
+    if(!db||!user){db=null;setSync('清單存在這台裝置的瀏覽器裡（登入 Claude 可跨裝置同步）');return}
+    uid=await user.id();
+    const t=setTimeout(()=>setSync('雲端連線較慢，先顯示這台裝置的清單'),10000);
+    db.collection('data/users/'+uid).onSnapshot(snap=>{
+      clearTimeout(t);
+      const remote=snap.docs.map(d=>Object.assign({},d.data(),{id:d.id}));
+      if(!dbLive&&!snap.metadata?.fromCache){
+        dbLive=true;
+        const ids=new Set(remote.map(r=>r.id));
+        const localOnly=items.filter(i=>!ids.has(i.id));
+        localOnly.forEach(i=>db.doc('data/users/'+uid+'/'+i.id).set(i).catch(()=>{}));
+        items=remote.concat(localOnly);
+      }else if(dbLive){items=remote}
+      else if(remote.length){items=remote}
+      persistLocal();renderList();setSync('清單已同步到你的 Claude 帳號，換手機也看得到');
+    },()=>{clearTimeout(t);setSync('雲端同步失敗，清單先存在這台裝置')});
+  }catch(e){db=null;setSync('清單存在這台裝置的瀏覽器裡')}
+}
+
+/* ---------- 刷卡 ---------- */
+function chKey(){return curCh.id==='custom'?(curCh.ph?'general':'online'):curCh.id}
+function renderChips(){
+  const q=$('#chq').value.trim().toLowerCase();
+  chFix();const mineCh=chOrder.map(chGet);
+  const hit=q?chAll().filter(c=>(c.n+' '+c.k).toLowerCase().includes(q)):mineCh.concat(CH.filter(c=>c.id===curCh.id&&!chOrder.includes(c.id)));
+  const isOn=c=>c.cu?curCh.uid===c.id:curCh.id===c.id;
+  const ICON=`<button type="button" id="chedit" class="ico" aria-label="${chEdit?'完成編輯':'編輯通路'}" aria-pressed="${chEdit}" title="${chEdit?'完成':'編輯通路'}">${chEdit?'✓':'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>'}</button>`;
+  const ed=chEdit&&!q;$('#chs').classList.toggle('edit',ed);$('#chadder').hidden=!ed;
+  if(ed){$('#chs').innerHTML=ICON+mineCh.map(c=>`<button type="button" class="chip" data-id="${c.id}">${esc(c.n)}<span class="x" data-del="${c.id}" role="button" aria-label="刪除 ${esc(c.n)}">×</span></button>`).join('');
+    $('#chsel').textContent='編輯中：拖曳排序、按 × 刪除，完成後按 ✓';renderChMan();return}
+  let shown=hit,extra=0;
+  if(!q&&!chMore&&hit.length>4){shown=hit.slice(0,3);const cur=hit.find(isOn);if(cur&&!shown.includes(cur))shown=shown.concat(cur);extra=hit.length-shown.length}
+  let h=ICON+shown.map(c=>`<button type="button" class="${isOn(c)?'on':''}" data-ch="${c.id}">${esc(c.n)}</button>`).join('')
+    +(extra?`<button type="button" class="more" data-more="1">更多 ${extra} 個 ▾</button>`:(!q&&chMore&&hit.length>4?`<button type="button" class="more" data-more="0">收起 ▴</button>`:''));
+  if(q&&!hit.length){const raw=$('#chq').value.trim();h=`<button type="button" data-cu="1" data-nm="${esc(raw)}">「${esc(raw)}」當作實體店</button><button type="button" data-cu="0" data-nm="${esc(raw)}">「${esc(raw)}」當作網購</button>`}
+  if(curCh.id==='custom'&&!(curCh.uid&&hit.some(c=>c.id===curCh.uid)))h=ICON+`<button type="button" class="on" data-keep="1">${esc(curCh.n)}（${curCh.ph?'實體店':'網購'}）</button>`+h.slice(ICON.length);
+  $('#chs').innerHTML=h;
+  $('#chsel').textContent='目前通路：'+curCh.n+(q?(hit.length?'':'｜清單裡找不到，可以用自訂通路計算'):'｜其他通路請在上方搜尋');
+  renderChMan();
+}
+function renderChMan(){
+  const rest=CH.filter(c=>!chOrder.includes(c.id));
+  $('#chadd').innerHTML=rest.length?rest.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join(''):'<option value="">內建通路都加入了</option>';
+  $('#chaddb').disabled=!rest.length;
+}
+const FACE={richart:['台新','Richart','VISA','#123f45','#2a7f7a'],cube:['國泰世華','CUBE','Mastercard','#0b5a43','#22a06b'],cubejcb:['國泰世華','CUBE','JCB','#0b5a43','#22a06b'],
+ jihe:['聯邦銀行','吉鶴卡','JCB','#8a6420','#d9b45a'],uniopen:['中國信託','uniopen','','#9c2a1e','#e0604a'],kumamon:['玉山銀行','熊本熊卡','','#1d1d1f','#5a5a60'],fubonj:['台北富邦','J 卡','','#173f86','#3f7fd6'],sinopac:['永豐銀行','幣倍卡','','#6a1c27','#b23a48']};
+let faces=LS.get('jp.face',{});
+const OFFICIAL={richart:'faces/richart.png',cube:'faces/cube.png',jihe:'faces/jihe.png'};
+function faceHtml(g,big){
+  const src=faces[g]||OFFICIAL[g];
+  if(src)return `<img class="face${big?' big':''}${!faces[g]&&g==='richart'?' tall':''}" src="${esc(src)}" alt="${esc(groupName(g))} 卡面">`;
+  const u=custom.find(x=>x.id===g),f=FACE[g]||[u?'自訂':'',u?u.n.slice(0,6):'','','#55505a','#8d8794'];
+  return `<span class="face fk${big?' big':''}" style="--c1:${f[3]};--c2:${f[4]}" aria-hidden="true"><i>${esc(f[0])}</i><b>${esc(f[1])}</b><em>${esc(f[2])}</em></span>`;
+}
+function renderMine(){
+  mine=mine.filter(g=>GROUPS.some(x=>x[0]===g)||custom.some(x=>x.id===g));
+  const ICON=`<button type="button" id="myedit" class="ico" aria-label="${myEdit?'完成編輯':'編輯我的卡片'}" aria-pressed="${myEdit}" title="${myEdit?'完成':'編輯我的卡片'}">${myEdit?'✓':'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>'}</button>`;
+  $('#mylist').classList.toggle('edit',myEdit);$('#myadder').hidden=!myEdit;
+  $('#mylist').innerHTML=ICON+(mine.length?mine.map(g=>myEdit
+    ?`<span class="chip mchip" data-id="${esc(g)}">${faceHtml(g)}<span>${esc(groupName(g))}</span><label class="cam" aria-label="換卡面照片" title="換卡面照片">📷<input type="file" accept="image/*" data-face="${esc(g)}" hidden></label>${faces[g]?`<span class="x" data-unface="${esc(g)}" role="button" title="還原卡面" aria-label="還原卡面">↺</span>`:''}<span class="x" data-rm="${esc(g)}" role="button" aria-label="刪除 ${esc(groupName(g))}">×</span></span>`
+    :`<span class="mchip">${faceHtml(g)}<span>${esc(groupName(g))}</span></span>`).join(''):'<span class="small" style="align-self:center">還沒有卡片，按鉛筆新增</span>');
+  const rest=GROUPS.filter(x=>!mine.includes(x[0])).concat(custom.filter(u=>!mine.includes(u.id)).map(u=>[u.id,u.n+'（自訂）']));
+  $('#addsel').innerHTML=rest.length?rest.map(([g,n])=>`<option value="${esc(g)}">${esc(n)}</option>`).join(''):'<option value="">已全部加入</option>';
+  $('#addbtn').disabled=!rest.length;
+}
+const planHtml=d=>{const m=/^([^：]{1,8})：(.*)$/.exec(d);return m?`<span class="pn">${esc(m[1])}</span>：${esc(m[2])}`:esc(d)};
+function cardHtml(c,res,i,mx,alts){
+  const r=res.r,tips=(c.tips||[]).filter(t=>t.ch.includes(chKey()));
+  const notes=r.note.concat(c.cond).map(esc).concat(tips.map(t=>esc(t.d)+` <a href="${t.u||VISA_SRC.u}" target="_blank" rel="noopener">${esc(t.t||VISA_SRC.t)}</a>`));
+  const row=it=>`<li class="pl ${it.on?'':'off'}">${it.fixed?'<span class="dot'+(it.fee?' fd':'')+'"></span>':`<input type="checkbox" data-opt="${esc(it.k)}" ${it.on?'checked':''} ${it.miss?'disabled':''} aria-label="${esc(it.req)}">`}
+    <span><span>${planHtml(it.d)}</span>${it.fixed?'':`<span class="small">${it.miss?esc(it.miss):'勾選＝'+esc(it.req)}${it.capped?'，已達上限':''}</span>${(r=>r?`<span class="reg">名額：${esc(r.q)}<br><a href="${r.u}" target="_blank" rel="noopener">前往登錄：${esc(r.t)}</a></span>`:'')(regOf(it.d))}`}</span><b class="${it.fee?'neg':''}">${it.fee?(it.v?'−'+nt(-it.v):'NT$0'):it.on?'+'+nt(it.v):'未計入'}</b></li>`;
+  return `<article class="cd"><div style="display:flex;align-items:center;gap:10px"><span class="rank">${i+1}</span>${faceHtml(c.g,1)}<div><h3>${esc(c.n)}</h3><span class="small">${esc(payName(res.p))}｜${esc(c.per)}</span></div></div>
+   <div class="rate"><i><b style="width:${Math.max(0,r.rate)/mx*100}%"></b></i><span><b class="big" style="font-size:1.294rem">${r.rate.toFixed(1)}%</b> <span class="small">淨回饋 ≈ ${nt(r.rw)}</span></span></div>
+   <details class="sec" open><summary>回饋方案與手續費（取消勾選＝不符合，不計入）</summary><ul class="pls">${r.items.map(row).join('')}</ul></details>
+   <details class="sec"><summary>備註與條件（${notes.length}）</summary><ul>${notes.map(n=>`<li>${n}</li>`).join('')}</ul></details>
+   ${alts||''}
+   <div class="src">${c.src.concat(r.src).map(s=>`<a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)}</a>`).join('')}</div></article>`;
+}
+const today=new Date();today.setHours(0,0,0,0);
+function endOf(per){per=String(per);const m=per.match(/(?:(\d{4})\/)?(\d{1,2})\/(\d{1,2})\s*$/);if(!m)return null;const y=m[1]||(per.match(/(\d{4})\//)||[])[1];if(!y)return null;return new Date(+y,+m[2]-1,+m[3])}
+const fmtD=d=>d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();
+function renderCards(){
+  const pay=$('#pay').value,amtY=Math.max(0,+$('#amt').value||0),key=chKey();
+  LS.set('jp.pay',{ch:curCh,amtY,pay});
+  $('#amtnt').textContent=`約 ${nt(amtY*fx)}（依臺灣銀行即期賣出匯率 ${fx} 換算）`;
+  const cards=allCards().filter(c=>mine.includes(c.g));
+  const rows=[],nas=[];
+  const exp=[];
+  for(const c of cards){
+    const e=endOf(c.per);if(e&&today>e){exp.push({c,e});continue}
+    const tries=(pay==='all'?PAYS.map(p=>p[0]):[pay]).map(p=>({p,r:run(c.pay[p],key,amtY,c.g)}));
+    const ok=tries.filter(t=>!t.r.na).sort((a,b)=>b.r.rw-a.r.rw);
+    if(ok.length)rows.push({c,best:ok[0],others:ok.slice(1),bad:tries.filter(t=>t.r.na)});
+    else if(allCards().filter(x=>x.g===c.g).length<2)nas.push({c,bad:tries});
+  }
+  rows.sort((a,b)=>b.best.r.rw-a.best.r.rw);
+  const mx=Math.max(...rows.map(x=>x.best.r.rate),1),top=rows[0];
+  $('#best').innerHTML=!cards.length?`<div class="empty">還沒選卡片，請在上方「我的卡片」勾選。</div>`:top&&amtY?`<div class="best"><small>在「${esc(curCh.n)}」付 ${yen(amtY)}，最划算的是</small><div class="big">${esc(top.c.n)}</div><small>用 ${esc(payName(top.best.p))}，扣掉手續費後淨回饋 ${nt(top.best.r.rw)}（${top.best.r.rate.toFixed(1)}%）${rows[1]?(top.best.r.rw-rows[1].best.r.rw<1?`，和第二名 ${esc(rows[1].c.n)} 差不多`:`，比第二名多 ${nt(top.best.r.rw-rows[1].best.r.rw)}`):''}</small></div>`:'';
+  const badHtml=b=>b.length?`<details><summary class="small" style="cursor:pointer;min-height:32px">不適用的付款方式（${b.length}）</summary><ul>${b.map(t=>`<li><b>${esc(payName(t.p))}</b>：${esc(t.r.na)}${(t.r.src||[]).map(s=>` <a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)}</a>`).join('')}</li>`).join('')}</ul></details>`:'';
+  $('#clist').innerHTML=rows.map((x,i)=>cardHtml(x.c,x.best,i,mx,
+     (x.others.length?`<p class="small" style="margin:4px 0">其他可用付款方式：${x.others.map(o=>esc(payName(o.p))+' '+o.r.rate.toFixed(1)+'%').join('、')}</p>`:'')+badHtml(x.bad))).join('')
+   +nas.map(x=>`<article class="cd na"><h3>${esc(x.c.n)}</h3><p class="small" style="margin:4px 0">這個通路加上這個付款方式沒有回饋資料，暫不排名。</p>${badHtml(x.bad)}<div class="src">${x.c.src.map(s=>`<a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)}</a>`).join('')}</div></article>`).join('')
+   +exp.map(x=>`<article class="cd na"><h3>${esc(x.c.n)}</h3><p class="small" style="margin:4px 0">這個活動已在 ${fmtD(x.e)} 結束，新一期的內容還沒更新進來，暫不排名。</p></article>`).join('');
+}
+
+/* ---------- 路由與事件 ---------- */
+const TABS=['shop','links','cards'];
+function route(){const h=location.hash.slice(1),t=h==='cards'||h==='links'?h:'shop';
+  TABS.forEach(x=>{$('#'+x).classList.toggle('on',x===t);document.querySelector(`nav a[data-t=${x}]`).classList.toggle('on',x===t)});
+  if(t==='cards')renderCards();if(h==='list')$('#list').scrollIntoView();else window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+$('#ac').innerHTML=CH.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('');
+$('#pay').innerHTML='<option value="all">全部比較</option>'+PAYS.map(p=>`<option value="${p[0]}">${esc(p[1])}</option>`).join('');
+const lastPay=LS.get('jp.pay',null);
+if(lastPay){const lc=lastPay.ch;curCh=typeof lc==='string'?(CH.find(c=>c.id===lc)||CH[0]):(lc&&lc.id==='custom'?{id:'custom',n:String(lc.n||'自訂通路').slice(0,40),ph:!!lc.ph}:(CH.find(c=>c.id===(lc&&lc.id))||CH[0]));$('#amt').value=lastPay.amtY;if(lastPay.pay)$('#pay').value=lastPay.pay}
+renderMine();renderChips();
+$('#fx').value=fx;
+$('#fx').addEventListener('input',e=>{const v=+e.target.value;if(v>0&&v<1){fx=v;LS.set('jp.fx',fx);renderCompare();renderList();renderCards()}});
+$('#sf').addEventListener('submit',e=>{e.preventDefault();renderCompare();const q=$('#q').value.trim();if(q)window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank','noopener')});
+$('#q').addEventListener('input',renderCompare);
+$('#qc').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;$('#q').value=b.dataset.q;renderCompare()});
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const p=P.find(x=>x.id===b.dataset.add);
+  addItem({name:p.n,jpy:p.jp,twd:p.tw,url:p.ju,ch:'general'});b.textContent='已加入 ✓';b.disabled=true});
+$('#pay').addEventListener('change',renderCards);$('#amt').addEventListener('input',renderCards);
+$('#chq').addEventListener('input',renderChips);
+
+$('#chaddb').addEventListener('click',()=>{const id=$('#chadd').value;if(!id||chOrder.includes(id))return;chOrder.push(id);chSave();renderChips()});
+$('#chform').addEventListener('submit',e=>{e.preventDefault();const n=$('#chn').value.trim().slice(0,30);if(!n)return;
+  const c={id:'u_'+Date.now().toString(36),n,ph:$('#chp').value==='1',k:'',cu:1};chCustom.push(c);chOrder.push(c.id);chSave();$('#chn').value='';curCh=chPick(c);renderChips();renderCards()});
+function makeDrag(box,isOn,done){let drag=null,moved=false,sx=0,sy=0;
+  box.addEventListener('pointerdown',e=>{if(!isOn()||e.target.closest('.x,.cam'))return;const b=e.target.closest('.chip');if(!b)return;
+    drag=b;moved=false;sx=e.clientX;sy=e.clientY;b.setPointerCapture(e.pointerId)});
+  box.addEventListener('pointermove',e=>{if(!drag)return;if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)<6)return;moved=true;drag.classList.add('drag');e.preventDefault();
+    const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.chip');if(!t||t===drag||t.parentNode!==box)return;
+    const r=t.getBoundingClientRect(),after=(e.clientY>r.bottom)||(e.clientY>=r.top&&e.clientX>r.left+r.width/2);
+    box.insertBefore(drag,after?t.nextSibling:t)});
+  const end=()=>{if(!drag)return;drag.classList.remove('drag');drag=null;if(moved)done([...box.querySelectorAll('.chip')].map(b=>b.dataset.id))};
+  box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end)}
+makeDrag($('#chs'),()=>chEdit,ids=>{chOrder=ids;chSave();renderChips()});
+makeDrag($('#mylist'),()=>myEdit,ids=>{mine=ids;saveMine()});
+makeDrag($('#cattabs'),()=>catEdit,ids=>{cats=ids;saveCats();renderList()});
+$('#mylist').addEventListener('click',e=>{if(e.target.closest('#myedit')){myEdit=!myEdit;renderMine()}});
+$('#chreset').addEventListener('click',()=>{chOrder=CH_DEF.slice();chCustom=[];chSave();renderChips()});
+$('#clist').addEventListener('change',e=>{const k=e.target.dataset.opt;if(k==null)return;opt[k]=e.target.checked;LS.set('jp.opt',opt);renderCards()});
+$('#chs').addEventListener('click',e=>{
+  if(e.target.closest('#chedit')){chEdit=!chEdit;if(chEdit)$('#chq').value='';renderChips();return}
+  const x=e.target.closest('.x');if(x){const id=x.dataset.del;chOrder=chOrder.filter(v=>v!==id);if(/^u_/.test(id))chCustom=chCustom.filter(c=>c.id!==id);chSave();renderChips();return}
+  if(chEdit)return;
+  const b=e.target.closest('button');if(!b||b.dataset.keep)return;
+  if(b.dataset.more){chMore=b.dataset.more==='1';renderChips();return}
+  if(b.dataset.ch){const id=b.dataset.ch,k=chOrder.indexOf(id);if(k>=3){chOrder.splice(k,1);chOrder.unshift(id);chSave()}chMore=false;curCh=chPick(chGet(id))}else curCh={id:'custom',n:b.dataset.nm.slice(0,40),ph:b.dataset.cu==='1'};
+  $('#chq').value='';renderChips();renderCards()});
+function shrinkImg(file){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const m=320,k=Math.min(1,m/Math.max(im.width,im.height)),w=Math.round(im.width*k),h=Math.round(im.height*k),cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);ok(cv.toDataURL('image/jpeg',.75))};im.src=r.result};r.readAsDataURL(file)})}
+function shrink(file){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const w=240,h=Math.round(w*im.height/im.width),cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);ok(cv.toDataURL('image/jpeg',.82))};im.src=r.result};r.readAsDataURL(file)})}
+$('#mylist').addEventListener('change',async e=>{const g=e.target.dataset.face;if(!g||!e.target.files[0])return;try{faces[g]=await shrink(e.target.files[0]);LS.set('jp.face',faces)}catch(err){}renderMine();renderCards()});
+$('#mylist').addEventListener('click',e=>{const g=e.target.closest('[data-unface]')?.dataset.unface;if(!g)return;delete faces[g];LS.set('jp.face',faces);renderMine();renderCards()});
+const saveMine=()=>{LS.set('jp.mine',mine);renderMine();renderCards()};
+$('#mylist').addEventListener('click',e=>{const g=e.target.closest('[data-rm]')?.dataset.rm;if(!g)return;mine=mine.filter(x=>x!==g);
+  if(custom.some(u=>u.id===g)){custom=custom.filter(u=>u.id!==g);LS.set('jp.custom',custom)}saveMine()});
+$('#addbtn').addEventListener('click',()=>{const g=$('#addsel').value;if(g&&!mine.includes(g)){mine=mine.concat(g);saveMine()}});
+$('#cf').addEventListener('submit',e=>{e.preventDefault();const num=id=>{const v=$(id).value.trim();return v===''?null:Math.max(0,+v)};
+  const u={id:'u'+Date.now().toString(36),n:$('#cn').value.trim().slice(0,30),p:num('#cp')||0,o:num('#co'),b:num('#cb'),c:num('#cc'),cd:$('#cd').value.trim().slice(0,60),f:num('#cfee')??1.5,u:safeUrl($('#cu').value.trim())};
+  if(!u.n)return;custom.push(u);LS.set('jp.custom',custom);mine=mine.concat(u.id);e.target.reset();$('#cfee').value=1.5;saveMine()});
+$('#af').addEventListener('submit',e=>{e.preventDefault();const name=$('#an').value.trim();if(!name)return;
+  const jpy=+$('#aj').value||0,twd=+$('#at').value||0;
+  const code=codeClean($('#acode').value),brand=$('#abrand').value,bname=$('#abother').value.trim().slice(0,30);const o={name,jpy,twd,code,brand,bname,img:formImg,cats:[...formCats].length?[...formCats]:(listCat&&listCat!=='__done'?[listCat]:[]),ch:$('#ac').value,qty:Math.max(1,+$('#aq').value||1),url:safeUrl($('#au').value.trim())};
+  if(linkP){o.pid=linkP.id;o.man=jpy!==linkP.jp||twd!==linkP.tw}
+  addItem(o);formCats=new Set();e.target.reset();$('#codelinks').innerHTML='';$('#abother').hidden=true;formImg='';$('#aimgpv').hidden=true;$('#aimgdel').hidden=true;$('#aq').value=1;linkP=null;renderSugg();$('#an').focus()});
+$('#addtoggle').addEventListener('click',()=>{const d=$('#addbox');d.open=!d.open;$('#addtoggle').setAttribute('aria-expanded',d.open);$('#addtoggle').textContent=d.open?'收起':'＋ 新增商品';if(d.open)$('#an').focus()});
+const codeLinks=()=>{$('#abother').hidden=$('#abrand').value!=='other';const c=codeClean($('#acode').value);if(c.length<3){$('#codelinks').innerHTML='';return}const u=codeUrls(c,$('#abrand').value,$('#abother').value.trim());
+  $('#codelinks').innerHTML=`<a href="${esc(u.jp)}" target="_blank" rel="noopener" class="golink jp">日本官網 ↗</a><a href="${esc(u.tw)}" target="_blank" rel="noopener" class="golink tw">台灣官網 ↗</a><a href="${esc(u.g)}" target="_blank" rel="noopener" class="golink">Google ↗</a><span class="small">看到價格後填進上面的日幣、台幣欄位</span>`};
+$('#abrand').innerHTML=BRANDS.map(b=>`<option value="${b[0]}">${esc(b[1])}</option>`).join('');
+['#acode','#abother'].forEach(x=>$(x).addEventListener('input',codeLinks));$('#abrand').addEventListener('change',codeLinks);
+$('#aimg').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{formImg=await shrinkImg(f);$('#aimgpv').src=formImg;$('#aimgpv').hidden=false;$('#aimgdel').hidden=false}catch(err){}e.target.value=''});
+$('#aimgdel').addEventListener('click',()=>{formImg='';$('#aimgpv').hidden=true;$('#aimgdel').hidden=true});
+$('#items').addEventListener('change',async e=>{const id=e.target.dataset.fimg;if(!id||!e.target.files[0])return;const i=items.find(x=>x.id===id);if(!i)return;try{i.img=await shrinkImg(e.target.files[0]);saveItem(i)}catch(err){}});
+$('#items').addEventListener('click',e=>{const b=e.target.closest('[data-imgdel]');if(!b)return;const i=items.find(x=>x.id===b.dataset.imgdel);if(i){i.img='';saveItem(i)}});
+$('#an').addEventListener('input',()=>{if(linkP&&$('#an').value.trim()!==linkP.n)linkP=null;renderSugg()});
+$('#sugg').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const p=P.find(x=>x.id===b.dataset.pick);if(!p)return;
+  linkP=p;$('#an').value=p.n;$('#aj').value=p.jp;$('#at').value=p.tw;$('#au').value='';{const c=autoCat(p);if(c)formCats.add(c)}renderCats();renderSugg()});
+$('#linked').addEventListener('click',e=>{if(e.target.id==='unlink'){linkP=null;renderSugg()}});
+$('#cattabs').addEventListener('click',e=>{
+  if(e.target.closest('#catedit')){catEdit=!catEdit;renderCats();return}
+  const x=e.target.closest('[data-catdel]');if(x){const c=x.dataset.catdel;cats=cats.filter(v=>v!==c);saveCats();
+    items.filter(i=>(i.cats||[i.cat]).includes(c)).forEach(i=>{i.cats=(i.cats||[i.cat]).filter(v=>v&&v!==c);delete i.cat;saveItem(i)});renderList();return}
+  if(catEdit)return;const b=e.target.closest('[data-tab]');if(b){listCat=b.dataset.tab;renderList()}});
+$('#catchips').addEventListener('click',e=>{const b=e.target.closest('[data-catpick]');if(!b)return;const c=b.dataset.catpick;formCats.has(c)?formCats.delete(c):formCats.add(c);renderCats()});
+const addCat=()=>{const n=$('#catn').value.trim().slice(0,12);if(!n||cats.includes(n))return;cats.splice(Math.max(0,cats.indexOf('其他')),0,n);saveCats();$('#catn').value='';renderList()};
+$('#catadd').addEventListener('click',addCat);$('#catn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addCat()}});
+$('#items').addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.more)return;d.open?openMore.add(d.dataset.more):openMore.delete(d.dataset.more)},true);
+$('#items').addEventListener('change',e=>{const t=e.target;if(t.dataset.fbrand||t.dataset.fbname){const i=items.find(x=>x.id===(t.dataset.fbrand||t.dataset.fbname));if(i){if(t.dataset.fbrand)i.brand=t.value;else i.bname=t.value.trim().slice(0,30);saveItem(i)}return}if(t.dataset.fcode){const i=items.find(x=>x.id===t.dataset.fcode);if(i){i.code=codeClean(t.value);saveItem(i)}return}const fid=t.dataset.fname||t.dataset.furl;if(!fid)return;const i=items.find(x=>x.id===fid);if(!i)return;
+  if(t.dataset.fname){const v=t.value.trim().slice(0,60);if(!v){t.value=i.name;return}i.name=v}else{const v=t.value.trim();const ok=v?safeUrl(v):'';if(v&&!ok){t.value=i.url||'';return}i.url=ok}
+  saveItem(i)});
+$('#items').addEventListener('change',e=>{const t=e.target,id=t.dataset.pj||t.dataset.pt;if(!id)return;const i=items.find(x=>x.id===id);if(!i)return;
+  const pr=priceOf(i);i.jpy=pr.jpy;i.twd=pr.twd;if(t.dataset.pj)i.jpy=Math.max(0,+t.value||0);else i.twd=Math.max(0,+t.value||0);
+  const p=pOf(i);i.man=!!p&&(i.jpy!==p.jp||i.twd!==p.tw);i.upd=Date.now();saveItem(i)});
+$('#items').addEventListener('click',e=>{const r=e.target.closest('[data-relink]');if(r){const i=items.find(x=>x.id===r.dataset.relink);if(i){i.man=false;i.upd=Date.now();saveItem(i)}}});
+$('#items').addEventListener('click',e=>{const b=e.target.closest('[data-ced],[data-ctog]');if(!b)return;
+  if(b.dataset.ced!=null){editItem=editItem===b.dataset.ced?null:b.dataset.ced;renderList();return}
+  const i=items.find(x=>x.id===b.dataset.ctog);if(!i)return;const c=b.dataset.c;let a=(Array.isArray(i.cats)?i.cats:(i.cat?[i.cat]:[])).filter(v=>cats.includes(v));
+  a=a.includes(c)?a.filter(v=>v!==c):a.concat(c);i.cats=a;delete i.cat;saveItem(i)});
+$('#items').addEventListener('click',e=>{const t=e.target.closest('button,input');if(!t)return;const d=t.dataset;
+  const find=id=>items.find(i=>i.id===id);
+  if(d.sel){const i=find(d.sel);i.sel=t.checked;saveItem(i)}
+  else if(d.done){const i=find(d.done);i.done=t.checked;saveItem(i)}
+  else if(d.q1||d.q2){const i=find(d.q1||d.q2);i.qty=Math.max(1,(i.qty||1)+(d.q2?1:-1));saveItem(i)}
+  else if(d.del){delItem(d.del)}
+  else if(d.pay){const i=find(d.pay);curCh=CH.find(c=>c.id===i.ch)||CH[0];renderChips();$("#amt").value=Math.round(priceOf(i).jpy*(i.qty||1));location.hash='cards'}});
+
+renderCompare();renderList();route();
+setTimeout(initDb,0);
+}
+</script>
+</body>
+</html>
